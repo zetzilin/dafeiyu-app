@@ -63,11 +63,9 @@ jobs:
       - name: Installer (Inno Setup)
         shell: pwsh
         run: |
-          # Simplified Chinese ships with the newest Inno Setup (the runner's copy can be older).
-          Invoke-WebRequest 'https://jrsoftware.org/download.php/is.exe' -OutFile is.exe
-          Start-Process .\is.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/ALLUSERS' -Wait
+          # Simplified Chinese messages are kept in packaging/ (from the Inno Setup source, 6.5+).
           $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
-          if (-not (Test-Path 'C:\Program Files (x86)\Inno Setup 6\Languages\ChineseSimplified.isl')) { throw "Inno Setup has no ChineseSimplified.isl" }
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
           & $iscc "/DAppVersion=${{ steps.ver.outputs.version }}" packaging/installer.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
 
