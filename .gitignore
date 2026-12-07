@@ -11,3 +11,4 @@ build/
 .ruff_cache/
 tools/*_out.txt
 tools/memwatch.csv
+packaging/ChineseSimplified.isl

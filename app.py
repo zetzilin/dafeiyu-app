@@ -15,7 +15,7 @@ from pathlib import Path
 
 import webview
 
-from engine import backup, balance, config, core, instance, lang, memview, pause, persona, qqwin, secrets, stats, stickers, style
+from engine import __version__, backup, balance, config, core, instance, lang, memview, pause, persona, qqwin, secrets, stats, stickers, style, update
 
 HERE = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent))   # PyInstaller unpack dir
 LOG_LINES = 300
@@ -60,7 +60,38 @@ class Api:
             'balance': self._balance(),
             'free_tier_daily': config.FREE_TIER_DAILY,
             'share': self._share_state(),
+            'version': __version__,
+            'update': self._update_offer(),
         }
+
+    # ---------- new version on GitHub ----------
+
+    _update = None
+
+    def _update_offer(self):
+        u = self._update
+        upd = config.S.get('update', {})
+        if not u or not upd.get('check') or upd.get('skip') == u['version']:
+            return None
+        return u
+
+    def _update_watch(self):
+        """Background: look on GitHub now and every 12 hours (only while the setting is on)."""
+        import time
+        while True:
+            config.load()
+            if config.get('update', 'check'):
+                found = update.check()
+                if found and (not self._update or found['version'] != self._update['version']):
+                    self._log('A new version is out: ' + found['version'])
+                self._update = found
+            time.sleep(12 * 3600)
+
+    def update_skip(self, version):
+        config.load()
+        config.S['update']['skip'] = str(version or '')
+        config.save()
+        return True
 
     def _share_state(self):
         """How her sharing reads the player right now: cold level and pause (shown under Settings > Web)."""
@@ -584,7 +615,7 @@ class Api:
 
     def open_url(self, url):
         allowed = ('https://platform.deepseek.com/', 'https://app.tavily.com', 'https://t.me/',
-                   'https://github.com/diwer/ai-biaoqingbao')
+                   'https://github.com/diwer/ai-biaoqingbao', 'https://im.qq.com/', update.RELEASES)
         if isinstance(url, str) and url.startswith(allowed):
             webbrowser.open(url)
             return True
@@ -857,6 +888,7 @@ def main():
         instance.poke()                         # already running: bring that window forward instead
         return
     threading.Thread(target=remove_old_qq_component, daemon=True).start()
+    threading.Thread(target=api._update_watch, daemon=True).start()
     window = webview.create_window('Dafeiyu', str(HERE / 'ui' / 'index.html'), js_api=api,
                                    width=980, height=680, min_size=(900, 620), background_color='#f3f8fc')
     api._window = window

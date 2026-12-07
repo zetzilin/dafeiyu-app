@@ -67,6 +67,10 @@ DEFAULTS = {
         'keep': 7,                    # automatic backups kept (manual ones are never deleted)
         'folder': '',                 # empty = <data folder>/backups
     },
+    'update': {
+        'check': True,                # look for a newer version on GitHub (only tells, never installs)
+        'skip': '',                   # a version the player chose to skip
+    },
     'deepseek': {
         'warn_below': 5,              # warn when the DeepSeek balance drops below this (CNY)
     },
