@@ -253,7 +253,7 @@ html[lang=en] [data-zh]{display:none}
 })();
 
 // Point the download buttons at the newest release's files. Without it, they open the release page.
-fetch('https://api.github.com/repos/zetzilin/dafeiyu-app/releases/latest')
+fetch('https://api.github.com/repos/zetzilin/dafeiyu-app/releases/latest', { cache: 'no-store' })
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(rel => {
     const assets = rel.assets || [];
