@@ -1276,7 +1276,7 @@ function wire() {
     const act = e.currentTarget.dataset.act;
     if (!S.update) return;
     if (act === 'updNow') { e.currentTarget.disabled = true; await api().update_download(); e.currentTarget.disabled = false; refresh(); }
-    else if (act === 'updRestart') { e.currentTarget.disabled = true; await api().update_apply(); }
+    else if (act === 'updRestart') { const b = e.currentTarget; b.disabled = true; if (!await api().update_apply()) { b.disabled = false; refresh(); } }
     else api().open_url(S.update.url);
   };
   $('updSkip').onclick = async e => {

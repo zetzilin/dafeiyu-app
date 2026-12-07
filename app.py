@@ -102,16 +102,31 @@ class Api:
         return True
 
     def update_apply(self):
-        """Restart now: let her finish, start the silent installer, quit. The installer reopens the app."""
+        """Restart now: let her finish, start the silent installer, then leave for sure so the
+        installer can replace our files. The installer reopens the app."""
         dl = self._dl
         if not dl or dl['state'] != 'ready' or not Path(dl['path']).exists():
             return False
-        self._log('Restarting to install version ' + dl['version'] + '…')
+        self._qqlog('Update: restarting to install version ' + dl['version'])
+        self._quitting = True
         self.stop()
         if self._thread:
             self._thread.join(timeout=40)
-        update.run_installer(dl['path'])
-        self.quit()
+        try:
+            update.run_installer(dl['path'])
+        except Exception as e:
+            self._qqlog('Update: could not start the installer:', repr(e))
+            self._quitting = False
+            self._dl.update(state='failed')
+            return False
+        self._qqlog('Update: installer started, closing')
+        threading.Timer(2.0, os._exit, (0,)).start()   # whatever else is still running, we are gone
+        try:
+            if self._tray:
+                self._tray.visible = False
+        except Exception:
+            pass
+        threading.Thread(target=self._window.destroy, daemon=True).start()
         return True
 
     def _update_watch(self):

@@ -106,10 +106,13 @@ def download(setup, progress=lambda pct: None):
 
 
 def run_installer(path):
-    """Start the installer silently, a few seconds from now, detached from this process. It closes
-    this app if still open, installs over it (her data folder is elsewhere and untouched) and opens
-    the new version when done."""
-    args = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS'
-    subprocess.Popen('cmd /c ping -n 4 127.0.0.1 >nul & "' + str(path) + '" ' + args,
-                     creationflags=0x00000008 | 0x00000200 | 0x08000000,   # detached, own group, no window
-                     close_fds=True)
+    """Start the installer silently, detached from this process, writing its own log next to it.
+    The caller quits right after; the installer closes the app if it is somehow still open
+    (CloseApplications=force), installs over it (her data folder is elsewhere and untouched) and
+    opens the new version when done."""
+    path = Path(path)
+    subprocess.Popen([str(path), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS',
+                      '/LOG=' + str(path.with_suffix('.log'))],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     creationflags=0x00000008 | 0x00000200,      # detached, own process group
+                     close_fds=True, cwd=str(path.parent))

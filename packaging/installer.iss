@@ -30,7 +30,7 @@ UninstallDisplayName=大肥鱼 Dafeiyu
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-CloseApplications=yes
+CloseApplications=force
 RestartApplications=no
 
 [Languages]
