@@ -1,7 +1,7 @@
 """API keys in the Windows Credential Manager (only the logged-in Windows user can read them).
 
 Uses the Windows API directly through ctypes, no extra packages. On other systems nothing is
-stored: keys live in memory for this run only.
+stored: keys come from environment variables (see ENV), used by the headless server mode.
 """
 import ctypes
 import os
@@ -45,6 +45,9 @@ if os.name == 'nt':
     _CredFree = _advapi.CredFree
     _CredFree.argtypes = [ctypes.c_void_p]
     _CredFree.restype = None
+
+
+ENV = {'telegram': 'DAFEIYU_TELEGRAM_TOKEN', 'deepseek': 'DAFEIYU_DEEPSEEK_KEY', 'tavily': 'DAFEIYU_TAVILY_KEY'}
 
 
 def available():
@@ -97,4 +100,4 @@ def remember_for_this_run(name, value):
 
 def load(name):
     """Key for this run: one typed in this session first, otherwise the saved one."""
-    return _memory.get(name) or (get(name) if available() else None)
+    return _memory.get(name) or os.environ.get(ENV.get(name, ''), '').strip() or (get(name) if available() else None)

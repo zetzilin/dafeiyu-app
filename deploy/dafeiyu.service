@@ -1,0 +1,18 @@
+# systemd 服务：开机自动启动大肥鱼，挂了自动重启。
+# 装到 /etc/systemd/system/dafeiyu.service，把 User 和路径改成你自己的。
+[Unit]
+Description=Dafeiyu (headless)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/dafeiyu-app
+Environment=DAFEIYU_HOME=/home/ubuntu/dafeiyu-data
+EnvironmentFile=/home/ubuntu/dafeiyu.env
+ExecStart=/usr/bin/python3 headless.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
