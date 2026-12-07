@@ -922,8 +922,19 @@ def memtrace():
                 f.write('%+8.1f KB  %6d blocks  %s\n' % (d.size_diff / 1024, d.count_diff, d.traceback[0]))
 
 
+def keys_missing():
+    """Setup is marked done but a required key is gone (deleted in Windows Credential Manager, or a
+    new computer): show the setup again instead of a home page she cannot wake from."""
+    if not config.S.get('setup_done') or not secrets.available():
+        return False
+    return not secrets.load('deepseek') or (not config.get('qq', 'enabled') and not secrets.load('telegram'))
+
+
 def main():
     config.load()
+    if keys_missing():
+        config.S['setup_done'] = False
+        config.save()
     if os.environ.get('DAFEIYU_MEMTRACE'):
         threading.Thread(target=memtrace, daemon=True).start()
     api = Api()

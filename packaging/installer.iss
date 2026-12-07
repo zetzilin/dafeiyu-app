@@ -24,6 +24,8 @@ OutputDir=..\dist
 OutputBaseFilename=Dafeiyu-Setup-{#AppVersion}
 UninstallDisplayIcon={app}\Dafeiyu.exe
 SetupIconFile=icon.ico
+; Tell Explorer to refresh icons, so an update shows the new icon instead of a cached old one.
+ChangesAssociations=yes
 UninstallDisplayName=大肥鱼 Dafeiyu
 Compression=lzma2
 SolidCompression=yes
