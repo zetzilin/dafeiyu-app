@@ -2,6 +2,8 @@
 
 Spending is measured, not estimated from a price list: the first balance seen each day is the
 baseline, and spent = baseline + top-ups since then - current balance. A jump up is a top-up.
+A DeepSeek account can hold yuan and US dollars at once; both are counted, the dollars converted
+at the day's exchange rate (fetched once a day, so the rate never moves within a day).
 """
 import json
 import threading
@@ -12,6 +14,7 @@ import urllib.request
 from . import config, memory
 
 CACHE_SECONDS = 600
+FALLBACK_USD_CNY = 6.9                         # used only when the exchange rate cannot be fetched
 _lock = threading.Lock()
 _cache = {'at': 0, 'data': None}
 
@@ -22,11 +25,35 @@ def _fetch(key):
     with urllib.request.urlopen(req, timeout=20) as resp:
         data = json.load(resp)
     infos = data.get('balance_infos') or []
-    info = next((i for i in infos if i.get('currency') == 'CNY'), infos[0] if infos else None)
-    if not info:
+    if not infos:
         return None
-    return {'available': bool(data.get('is_available', True)), 'currency': info.get('currency', 'CNY'),
-            'total': float(info.get('total_balance') or 0)}
+    amounts = {str(i.get('currency') or '').upper(): float(i.get('total_balance') or 0) for i in infos}
+    cny, usd = amounts.get('CNY', 0.0), amounts.get('USD', 0.0)
+    rate = _usd_cny() if usd else 0.0
+    return {'available': bool(data.get('is_available', True)), 'currency': 'CNY',
+            'total': round(cny + usd * rate, 2), 'cny': round(cny, 2), 'usd': round(usd, 2), 'rate': rate}
+
+
+def _usd_cny():
+    """Today's dollar-to-yuan rate, fetched once a day; the last known (or a fallback) when offline."""
+    path = config.data_dir() / 'fx.json'
+    today = memory.now().strftime('%Y-%m-%d')
+    try:
+        saved = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        saved = {}
+    if saved.get('date') == today and saved.get('usd_cny'):
+        return float(saved['usd_cny'])
+    try:
+        req = urllib.request.Request('https://open.er-api.com/v6/latest/USD', headers={'User-Agent': 'Dafeiyu'})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            rate = float(json.load(resp)['rates']['CNY'])
+        if not 3 < rate < 15:
+            raise ValueError('odd rate')
+        path.write_text(json.dumps({'date': today, 'usd_cny': rate}), encoding='utf-8')
+        return rate
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, TypeError):
+        return float(saved.get('usd_cny') or FALLBACK_USD_CNY)
 
 
 def _track(total):
