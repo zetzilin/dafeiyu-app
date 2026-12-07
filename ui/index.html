@@ -1,0 +1,1471 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Dafeiyu</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Nunito","Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;background:#f3f8fc;color:#0f2740;height:100vh;overflow:hidden}
+button,input,select{font-family:inherit}
+a{color:#1f5fbf;cursor:pointer}a:hover{color:#123f80}
+code{font-family:Consolas,monospace}
+.hidden{display:none!important}
+.shell{display:flex;height:100vh}
+.side{width:220px;flex-shrink:0;background:#0f2a4a;color:#9fb9d6;display:flex;flex-direction:column;padding:24px 16px;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 20px}
+.brand b{font-size:17px;color:#fff}.brand small{font-size:12px;color:#9fb9d6;display:block}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#9fb9d6;font-size:14px;background:none;border:0;text-align:left;width:100%;cursor:pointer}
+.nav.on{background:#1d4475;color:#fff;font-weight:700}
+.nav[disabled]{cursor:default;opacity:.75}
+.nav .soon{margin-left:auto;font-size:11px;color:#7d99b8}
+.langs{margin-top:auto;display:flex;gap:6px;padding:0 8px}
+.langs button{padding:6px 10px;border-radius:8px;border:1px solid #3c5f88;background:transparent;color:#9fb9d6;font-size:12px;cursor:pointer}
+.langs button.on{background:#1d4475;color:#fff}
+.main{flex:1;min-width:0;padding:26px 30px;display:flex;flex-direction:column;gap:18px;overflow:auto}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(15,39,64,.08)}
+.status{display:flex;align-items:center;gap:20px;padding:22px 24px;border-radius:18px}
+.avatar{width:64px;height:64px;border-radius:50%;background:#e3f0fd;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.big{font-weight:800;font-size:20px}
+.muted{font-size:13px;color:#4a6380}
+.btn{padding:12px 22px;border-radius:12px;border:0;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;cursor:pointer;color:#fff}
+.btn.red{background:#c62828}.btn.green{background:#1b7f4b}.btn.blue{background:#1f5fbf}
+.btn.ghost{background:#fff;color:#0f2740;border:2px solid #c9d9ea}
+.btn[disabled]{background:#c3d2e3;color:#4a6380;cursor:default}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.banner{display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 16px;font-size:13px}
+.banner.pause{background:#e9f2fc;color:#1d3a5c}.banner.low{background:#fff3dc;color:#6b3a00}
+.tile.low{box-shadow:inset 0 0 0 2px #f0b968}
+.tile{padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.tile .n{font-size:26px;font-weight:800}.tile .n small{font-size:13px;font-weight:500;color:#4a6380}
+.bar{height:6px;border-radius:3px;background:#e3edf7}.bar i{display:block;height:6px;border-radius:3px;background:#2f7be0}
+.toggles{display:flex;gap:12px}
+.toggle{flex:1;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.toggle input{width:44px;height:24px;accent-color:#2f7be0}
+.toggle b{font-size:14px;display:block}
+.feed{flex:1;min-height:150px;padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+.feed .row{display:flex;gap:12px;font-size:13px;color:#2a4560}.feed .row span:first-child{color:#4a6380;width:44px;flex-shrink:0}
+.logs{font-family:Consolas,monospace;font-size:12px;white-space:pre-wrap;padding:14px 18px;flex:1;overflow:auto;color:#1d3a5c}
+.err{background:#fdecea;color:#8e1c1c;border-radius:12px;padding:12px 16px;font-size:13px}
+.pagehead{display:flex;align-items:flex-end;gap:14px}
+.pagehead h1{margin:0;font-size:22px;font-weight:800}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#4a6380}
+.field input,.num{padding:8px 10px;border-radius:8px;border:1px solid #c9d9ea;font-size:14px;color:#0f2740;background:#fff}
+.num{width:84px}
+.saved{font-size:12px;color:#157a52;background:#e6f6ee;padding:6px 12px;border-radius:999px;transition:opacity .4s}
+.acc{background:#fff;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:8px;font-size:13px;border:2px solid transparent}
+.acc.open{border-color:#9cc2ec}.acc.warn{background:#fff8ec}
+.acc>button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.acc>button span{color:#4a6380;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.acc textarea{min-height:120px;resize:vertical;padding:8px 10px;border-radius:8px;border:1px solid #c9d9ea;font-size:12px;line-height:1.6;color:#0f2740}
+.seg{display:flex;gap:6px;flex:1}
+.seg button{flex:1;padding:6px;border-radius:8px;border:1px solid #c9d9ea;background:#fff;font-size:12px;color:#0f2740;cursor:pointer}
+.seg button.on{border-color:#1f5fbf;background:#1f5fbf;color:#fff}
+.chat{flex:1;min-height:180px;background:#e9f1f8;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.bub{display:flex;align-items:center;gap:4px;max-width:85%}
+.bub.user{align-self:flex-start}.bub.self{align-self:flex-end;flex-direction:row-reverse}
+.bub input{border:0;font-size:13px;padding:6px 10px;border-radius:12px 12px 12px 4px;background:#fff;color:#0f2740;min-width:60px}
+.bub.self input{border-radius:12px 12px 4px 12px;background:#d6ebff}
+.bub .x{border:0;background:none;color:#7d93ab;cursor:pointer;font-size:14px;padding:2px 4px}
+.tryout{display:flex;flex-direction:column;gap:4px}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.scard{background:#fff;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.scard b.h{font-size:15px}
+.srow{display:flex;align-items:center;gap:10px;font-size:13px;color:#2a4560}
+.srow>span:first-child{width:150px;flex-shrink:0}
+.hint{font-size:12px;color:#4a6380;line-height:1.6;margin:0}
+.warnbox{font-size:12px;color:#8a4b00;background:#fff8ec;padding:8px 10px;border-radius:8px}
+.keyline{display:flex;align-items:center;gap:8px;font-size:13px}
+.danger{color:#b3261e!important;border-color:#f0c7c4!important}
+.tabs{display:flex;gap:6px;border-bottom:2px solid #e3edf7}
+.tabs button{padding:9px 16px;border:0;background:none;font-size:14px;color:#4a6380;cursor:pointer}
+.tabs button.on{border-bottom:3px solid #1f5fbf;margin-bottom:-2px;font-weight:700;color:#0f2740}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{padding:5px 12px;border-radius:999px;background:#fff;border:1px solid #c9d9ea;font-size:12px;cursor:pointer;color:#0f2740}
+.chips button.on{background:#1f5fbf;border-color:#1f5fbf;color:#fff}
+.mem{background:#fff;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.mem .top{display:flex;align-items:center;gap:8px;font-size:12px}
+.tag{padding:2px 8px;border-radius:6px;background:#e3f0fd;color:#1f5fbf;font-weight:700}
+.tag.guess{background:#fff3e0;color:#8a4b00}.tag.green{background:#e6f6ee;color:#145c3e}
+.dots{margin-left:auto;color:#2f7be0;letter-spacing:2px}
+.mem .body{font-size:14px;line-height:1.6}
+.old{font-size:12px;color:#4a6380;border-left:3px solid #e3edf7;padding-left:8px}
+.tipbar{display:flex;align-items:center;gap:10px;background:#e9f2fc;border-radius:12px;padding:12px 16px;font-size:13px;color:#1d3a5c}
+/* wizard */
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px;font-size:14px}
+.steps li{display:flex;align-items:center;gap:10px}
+.steps .num{width:26px;height:26px;border-radius:50%;border:2px solid #3c5f88;display:flex;align-items:center;justify-content:center;font-size:13px}
+.steps li.now{color:#fff;font-weight:700}.steps li.now .num{background:#2f7be0;border-color:#2f7be0}
+.steps li.done{color:#c9dcf0}.steps li.done .num{background:#1f9d6b;border-color:#1f9d6b;color:#fff}
+.wiz{flex:1;padding:44px 56px;display:flex;flex-direction:column;gap:20px;overflow:auto}
+.wiz h1{margin:0;font-size:26px;font-weight:800}
+.wiz p{margin:0;font-size:14px;line-height:1.6;color:#2a4560}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
+.choice{width:230px;padding:16px 18px;border-radius:14px;border:2px solid #c9d9ea;background:#fff;display:flex;align-items:center;gap:12px;cursor:pointer}
+.choice.on{border-color:#2f7be0}
+.choice input{accent-color:#2f7be0;width:18px;height:18px}
+.stepcard{padding:14px 18px;display:flex;gap:14px;align-items:center;font-size:14px;line-height:1.6}
+.circle{width:28px;height:28px;flex-shrink:0;border-radius:50%;background:#e3f0fd;color:#1f5fbf;font-weight:800;display:flex;align-items:center;justify-content:center}
+.small{padding:7px 14px;border-radius:8px;border:1px solid #c9d9ea;background:#fff;font-size:13px;color:#1f5fbf;font-weight:700;cursor:pointer}
+.keycard{padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+.keycard label.t{font-weight:700;font-size:14px}.keycard label.t span{font-weight:500;color:#4a6380}
+.keyrow{display:flex;gap:10px;align-items:center}
+.keyrow input,.keyrow select{padding:10px 12px;border-radius:10px;border:1px solid #c9d9ea;font-size:14px;background:#fff}
+.keyrow input{flex:1}
+.ok{color:#157a52;font-weight:700;font-size:13px;white-space:nowrap}.bad{color:#b3261e;font-size:13px}.wait{color:#4a6380;font-size:13px;white-space:nowrap}
+.bind{border:2px dashed #9cc2ec;border-radius:16px;padding:22px 24px;display:flex;align-items:center;gap:16px;background:#fff}
+.bind code{flex:1;font-size:22px;font-weight:700}
+.note{display:flex;align-items:center;gap:12px;border-radius:12px;padding:14px 16px;font-size:14px}
+.note.waiting{background:#e9f2fc;color:#1d3a5c}.note.success{background:#e6f6ee;color:#145c3e}
+/* ---------- motion ---------- */
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes hop{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-18px) scale(1.08,.94)}55%{transform:translateY(0) scale(.94,1.06)}75%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+@keyframes zzz{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(14px,-30px) scale(1.1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+.tidybox{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #d6e4f2;border-radius:12px;padding:12px 16px;font-size:13px;color:#0f2740}
+.tidybox.hidden{display:none}
+.tidybox.ok{border-color:#a8dcc0;background:#f1fbf5}.tidybox.err{border-color:#f0c2bd;background:#fdf3f2}
+.spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid #cfe0f3;border-top-color:#1f5fbf;animation:spin .8s linear infinite;flex-shrink:0}
+.tidybox.ok .spinner,.tidybox.err .spinner{display:none}
+.tidybox .bar{height:6px;border-radius:99px;background:#e6eef7;overflow:hidden;position:relative}
+.tidybox .bar div{height:100%;width:0;background:#1f5fbf;border-radius:99px;transition:width .4s ease}
+.tidybox .bar div.indef{width:40%;animation:slide 1.2s ease-in-out infinite}
+.tidybox.ok .bar,.tidybox.err .bar{display:none}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.55}100%{transform:translateY(-110vh);opacity:0}}
+@keyframes ripple{from{transform:scale(0);opacity:.45}to{transform:scale(4);opacity:0}}
+@keyframes pageIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes drop{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),-22px) scale(1);opacity:0}}
+@keyframes party{0%{transform:translateY(0) scale(.5);opacity:0}10%{opacity:.9}100%{transform:translateY(-105vh) scale(1.2);opacity:0}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes flash{0%{background:#dcecff}100%{background:#fff}}
+.avatar{position:relative;transition:background .6s}
+.avatar.sleep{background:#e6ebf1}
+.fish{display:flex;transition:filter .6s,transform .6s}
+.avatar.awake .fish,.avatar.browse .fish{animation:floaty 3.2s ease-in-out infinite}
+.avatar.sleep .fish{filter:saturate(.35) brightness(.92);transform:rotate(8deg) translateY(3px)}
+.avatar.hop .fish{animation:hop .9s cubic-bezier(.3,.7,.4,1)}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.avatar .shut,.avatar .z,.avatar .lens{display:none}
+.avatar.sleep .eye{display:none}.avatar.sleep .shut{display:inline}
+.avatar.sleep .z{display:block;position:absolute;font-weight:800;color:#6d8fb5;animation:zzz 2.4s ease-out infinite}
+.avatar.browse .lens{display:block;position:absolute;right:-6px;bottom:-4px;animation:spin 2.2s linear infinite}
+.bg-bubbles{position:absolute;left:220px;right:0;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg-bubbles span{position:absolute;bottom:-20px;border-radius:50%;background:rgba(47,123,224,.10);border:1px solid rgba(47,123,224,.16);animation:rise linear infinite}
+.shell{position:relative}.main{position:relative;z-index:1}
+.card{transition:transform .18s ease,box-shadow .18s ease}
+.tile:hover,.toggle:hover,.feed:hover,.status:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,39,64,.10)}
+.tile.flash{animation:flash .8s ease-out}
+.btn{position:relative;overflow:hidden;transition:transform .1s,filter .2s}
+.btn:not([disabled]):hover{filter:brightness(1.06)}
+.btn:not([disabled]):active{transform:scale(.97)}
+.status .btn{animation:popIn .35s ease-out}
+.rip{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#fff;animation:ripple .6s ease-out forwards;pointer-events:none}
+.page-in{animation:pageIn .28s ease-out}
+/* settings: tabs + grouped rows */
+.stabs{display:flex;gap:4px;background:#e4eef8;padding:4px;border-radius:12px;flex-wrap:wrap}
+.stabs button{flex:1;min-width:max-content;padding:8px 12px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:700;color:#4a6380;cursor:pointer;transition:background .15s,color .15s}
+.stabs button:hover{color:#1f5fbf}
+.stabs button.on{background:#fff;color:#0f2740;box-shadow:0 1px 3px rgba(15,39,64,.12)}
+.spane{display:flex;flex-direction:column;gap:14px}
+.spane.hidden{display:none}
+.grp{background:#fff;border-radius:14px;padding:4px 20px;display:flex;flex-direction:column}
+.grp .gh{display:flex;align-items:center;gap:14px;padding:14px 0 12px}
+.grp .gt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.grp .gt b{font-size:15px;color:#0f2740}
+.grp .gt span{font-size:12px;color:#5a7390;line-height:1.55}
+.grp .row{display:flex;align-items:center;gap:16px;padding:13px 0;border-top:1px solid #edf2f8;transition:opacity .2s}
+.grp .row.col{flex-direction:column;align-items:stretch;gap:8px}
+.grp .rt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.grp .rl{font-size:14px;color:#1c3754}
+.grp .rs{font-size:12px;color:#6a819b;line-height:1.55}
+.grp .rs.path{word-break:break-all;font-family:Consolas,monospace;font-size:11.5px}
+.grp .rc{display:flex;align-items:center;gap:8px;flex-shrink:0;justify-content:flex-end}
+.grp .rc.wide{width:260px}
+.grp .rc.btns{gap:8px}
+.grp .rc.left{justify-content:flex-start;flex:1}
+.grp .rc .num{width:76px;text-align:right}
+.grp .rc .num.sm{width:58px}
+.grp .rc .num.wide{width:230px;text-align:left}
+.grp .row.off{opacity:.42}
+.seg.plat{flex:1}.seg.plat button{padding:10px;font-size:14px;font-weight:700}
+.platpick{display:flex;gap:12px}.platpick button{flex:1;display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid #d6e3f0;background:#fff;cursor:pointer;font-size:13px;color:#4a6380}
+.platpick button b{font-size:16px;color:#0f2740}.platpick button.on{border-color:#2f7be0;background:#f3f8ff}
+.qqp .rl{display:flex;align-items:center;gap:8px}.qqp .qn{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e4eef8;color:#1f5fbf;font-size:12px}
+.qqp .q-qr{width:150px;height:150px;border-radius:10px;border:1px solid #e4eef8;image-rendering:pixelated}
+.qqp .q-tail{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:#f4f7fb;font:11px/1.5 Consolas,monospace;color:#4a6380;white-space:pre-wrap;word-break:break-all;max-height:110px;overflow:auto}
+.qqp .qbar{height:6px;border-radius:3px;background:#e4eef8;margin-top:6px;overflow:hidden}.qqp .qbar i{display:block;height:100%;width:0;background:#2f7be0;transition:width .3s}
+.qqp .rs.okc{color:#1a7f37}.qqp .rs.badc{color:#b3261e}
+.qqp .q-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}.qqp .q-list:empty{display:none}.qqp .q-who{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #e4eef8;border-radius:10px;background:#fff}.qqp .q-who b{flex:1;font-size:14px;color:#0f2740}.qqp .q-who em{font-style:normal;font-size:11px;color:#fff;background:#e5484d;border-radius:8px;padding:1px 7px}.qqp .q-who.new{border-color:#2f7be0;background:#f3f8ff}
+details.adv{border-top:1px solid #edf2f8}details.adv summary{cursor:pointer;padding:12px 0;font-size:13px;color:#4a6380}
+#qqWiz{padding:4px 20px}
+.mem{position:relative}
+.mem .marc{position:absolute;right:10px;bottom:8px;opacity:0;transition:opacity .15s;padding:2px 10px;font-size:12px}
+.mem:hover .marc,.mem .marc.danger,.mem .marc:focus-visible{opacity:1}
+.grp .rc .u{font-size:13px;color:#5a7390;min-width:28px}
+.grp .rc .u:last-child{width:46px}
+.grp .rc input[type=range]{flex:1;accent-color:#2f7be0}
+.grp .rc .rv{min-width:18px;text-align:right;font-size:15px;color:#1f5fbf}
+.grp .gf{font-size:12px;color:#6a819b;line-height:1.6;margin:0;padding:12px 0 14px;border-top:1px solid #edf2f8}
+.grp .warnbox{margin:0 0 12px}
+.grp.danger .gt b{color:#b3261e}
+.grp:has(> .gh .sw:not(:checked)) > .row,.grp:has(> .gh .sw:not(:checked)) > .gf{opacity:.42}
+.small.primary{background:#1f5fbf;color:#fff;border-color:#1f5fbf}
+.keyrows{display:flex;flex-direction:column}
+.keyrows .keyline{padding:11px 0;border-top:1px solid #edf2f8;font-size:14px;color:#1c3754}
+.keyrows .keyline select{max-width:200px}
+input.sw{appearance:none;-webkit-appearance:none;width:40px;height:23px;border-radius:12px;background:#c9d6e4;position:relative;cursor:pointer;flex-shrink:0;margin:0;transition:background .2s}
+input.sw::before{content:'';position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
+input.sw:checked{background:#2f7be0}
+input.sw:checked::before{transform:translateX(17px)}
+input.sw:focus-visible{outline:2px solid #9cc3f0;outline-offset:2px}
+
+.nav{transition:background .2s,color .2s}.nav:not(.on):not([disabled]):hover{background:#17385f;color:#fff}
+.saved{position:relative;overflow:visible}
+.saved.pop{animation:popIn .3s ease-out}
+.drop{position:absolute;left:14px;top:4px;width:6px;height:6px;border-radius:50%;background:#7fd1a8;animation:drop .7s ease-out forwards}
+#party{position:fixed;inset:0;z-index:50;overflow:hidden;pointer-events:none}
+#party span.b{position:absolute;bottom:0;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(127,181,242,.35);animation:party 2.6s ease-in forwards}
+#party .msg{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;padding:16px 26px;font-weight:800;font-size:18px;box-shadow:0 10px 30px rgba(15,39,64,.2);animation:popIn .4s ease-out}
+body.idle *,body.idle *::before,body.idle *::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= first-run wizard ================= -->
+<div id="wizard" class="shell hidden">
+  <aside class="side" style="width:240px;padding:32px 24px;gap:22px">
+    <b style="font-size:18px;color:#fff" data-t="wizTitle"></b>
+    <ol class="steps" id="steps">
+      <li data-step="1"><span class="num">1</span><span data-t="s1"></span></li>
+      <li data-step="2"><span class="num">2</span><span data-t="s2"></span></li>
+      <li data-step="3"><span class="num">3</span><span data-t="s3"></span></li>
+      <li data-step="4"><span class="num">4</span><span data-t="s4"></span></li>
+    </ol>
+    <span style="margin-top:auto;font-size:12px;line-height:1.6" data-t="privacy"></span>
+  </aside>
+
+  <main class="wiz" id="w1">
+    <div class="avatar" style="width:96px;height:96px"><svg width="64" height="64" viewBox="0 0 34 34" aria-hidden="true"><path d="M5 19c4-7 13-8 20-4l4-4v11l-4-3c-5 4-15 4-20 0z" fill="#2f7be0"/><circle cx="11" cy="17" r="1.6" fill="#0f2a4a"/></svg></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><h1 data-t="hello"></h1><p style="max-width:520px" data-t="intro"></p></div>
+    <fieldset style="border:0;margin:0;padding:0">
+      <legend style="font-weight:700;font-size:14px;margin-bottom:10px"><span data-t="whichLang"></span> <span class="muted" data-t="changeLater"></span></legend>
+      <div style="display:flex;gap:12px">
+        <label class="choice" id="pick-zh"><input type="radio" name="lang" value="zh"><span><b style="font-size:15px;display:block">中文</b><span class="muted" style="font-size:12px">默认性格：大肥鱼 · 自称“本鱼”</span></span></label>
+        <label class="choice" id="pick-en"><input type="radio" name="lang" value="en"><span><b style="font-size:15px;display:block">English</b><span class="muted" style="font-size:12px">Default: Big Fat Fish · “Fishy”</span></span></label>
+      </div>
+    </fieldset>
+    <div class="foot"><span></span><button class="btn blue" id="w1next" data-t="next"></button></div>
+  </main>
+
+  <main class="wiz hidden" id="w2">
+    <div style="display:flex;flex-direction:column;gap:8px"><h1 data-t="platWizTitle"></h1><p data-t="platWizIntro"></p></div>
+    <div class="platpick"><button type="button" data-plat="tg"><b>Telegram</b><span data-t="platTgSub"></span></button><button type="button" data-plat="qq"><b data-t="platQQ"></b><span data-t="platQqSub"></span></button></div>
+    <div id="w2qq" class="card hidden" style="line-height:1.7;font-size:13px;color:#2a4560;padding:14px 18px"><span data-t="w2qqText"></span></div>
+    <div id="w2tg" style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:15px" data-t="tgTitle"></b><p data-t="tgIntro"></p></div>
+    <div class="card stepcard"><span class="circle">1</span><span data-t="tg1"></span></div>
+    <div class="card stepcard"><span class="circle">2</span><span style="flex:1" data-t="tg2"></span><code style="padding:6px 12px;border-radius:8px;background:#eef4fa">/newbot</code><button class="small" data-copy="/newbot" data-t="copy"></button></div>
+    <div class="card stepcard"><span class="circle">3</span><span data-t="tg3"></span></div>
+    <div class="card stepcard"><span class="circle">4</span><span><span data-t="tg4"></span><br><span style="color:#8a4b00" data-t="tgWarn"></span></span></div>
+    </div>
+    <div class="foot"><button class="btn ghost" data-go="1" data-t="back"></button><button class="btn blue" data-go="3" id="w2next" data-t="gotToken"></button></div>
+  </main>
+
+  <main class="wiz hidden" id="w3" style="padding:36px 56px;gap:16px">
+    <div style="display:flex;flex-direction:column;gap:6px"><h1 data-t="keysTitle"></h1><p data-t="keysIntro"></p></div>
+    <div class="card keycard" id="tgKeyCard">
+      <label class="t" for="k-telegram">Telegram Bot Token <span data-t="required"></span></label>
+      <div class="keyrow"><input id="k-telegram" type="password" autocomplete="off"><span id="st-telegram"></span></div>
+    </div>
+    <div class="card keycard">
+      <div style="display:flex;justify-content:space-between"><label class="t" for="k-deepseek">DeepSeek API Key <span data-t="brain"></span></label><a data-href="https://platform.deepseek.com/api_keys" data-t="whereKey"></a></div>
+      <div class="keyrow"><input id="k-deepseek" type="password" autocomplete="off"><label for="model" class="muted" data-t="model"></label><select id="model"></select><span id="st-deepseek"></span></div>
+    </div>
+    <div class="card keycard">
+      <div style="display:flex;justify-content:space-between"><label class="t" for="k-tavily">Tavily API Key <span data-t="optionalWeb"></span></label><a data-href="https://app.tavily.com" data-t="freeKey"></a></div>
+      <div class="keyrow"><input id="k-tavily" type="password" autocomplete="off"><span id="st-tavily"></span></div>
+    </div>
+    <label id="persistRow" style="display:flex;align-items:center;gap:10px;font-size:13px;color:#2a4560"><input id="persist" type="checkbox" checked style="width:18px;height:18px;accent-color:#2f7be0"><span data-t="persist"></span></label>
+    <div class="foot"><button class="btn ghost" data-go="2" data-t="back"></button><button class="btn blue" id="w3next" data-t="next" disabled></button></div>
+  </main>
+
+  <main class="wiz hidden" id="w4">
+    <div style="display:flex;flex-direction:column;gap:8px"><h1 data-t="bindTitle"></h1><p id="bindIntro"></p></div>
+    <div class="bind" id="bindBox"><code id="bindCode">…</code><button class="btn blue" id="copyBind" data-t="copy"></button></div>
+    <div class="note waiting" id="bindWait" role="status"><span id="bindWaitText" data-t="waiting"></span></div>
+    <div class="note success hidden" id="bindOk" role="status"><b data-t="bound"></b></div>
+    <div class="err hidden" id="bindErr"></div>
+    <div class="grp qqhost hidden" id="qqWiz"></div>
+    <p class="muted" style="font-size:12px" id="oneTime" data-t="oneTime"></p>
+    <div class="foot"><button class="btn ghost" data-go="3" data-t="back"></button><button class="btn blue" id="w4done" data-t="done" disabled></button></div>
+  </main>
+</div>
+
+<!-- ================= home ================= -->
+<div id="home" class="shell hidden">
+  <div class="bg-bubbles" aria-hidden="true" id="bgBubbles"></div>
+  <nav class="side" aria-label="menu">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#2f7be0"/><path d="M8 19c3-5 10-6 15-3l3-3v8l-3-2c-4 3-11 3-15 0z" fill="#e8f3ff"/><circle cx="13" cy="17" r="1.4" fill="#0f2a4a"/></svg>
+      <div><b id="brandName"></b><small data-t="launcher"></small></div>
+    </div>
+    <button class="nav on" data-page="main" data-t="navHome"></button>
+    <button class="nav" data-page="persona" data-t="navPersona"></button>
+    <button class="nav" data-page="settings" data-t="navSettings"></button>
+    <button class="nav" data-page="memory" data-t="navMemory"></button>
+    <button class="nav" data-page="logs" data-t="navLogs"></button>
+    <div class="langs"><button data-ui="zh">中文</button><button data-ui="en">EN</button></div>
+  </nav>
+
+  <main class="main" id="page-main">
+    <section class="card status">
+      <div class="avatar awake" id="fishWrap"><span class="fish"><svg width="44" height="44" viewBox="0 0 34 34" aria-hidden="true"><path d="M5 19c4-7 13-8 20-4l4-4v11l-4-3c-5 4-15 4-20 0z" fill="#2f7be0"/><circle class="eye" cx="11" cy="17" r="1.6" fill="#0f2a4a"/><path class="shut" d="M9.5 17.5q1.5 1.2 3 0" stroke="#0f2a4a" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M14 10q2-4 5-3" stroke="#2f7be0" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        <span class="z" style="right:2px;top:-4px;font-size:13px">z</span><span class="z" style="right:-8px;top:-12px;font-size:16px;animation-delay:.8s">z</span><span class="z" style="right:-2px;top:-16px;font-size:11px;animation-delay:1.6s">z</span>
+        <svg class="lens" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><circle cx="10.5" cy="10.5" r="4.5" fill="none" stroke="#1f5fbf" stroke-width="2"/><path d="M14 14l4 4" stroke="#1f5fbf" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;align-items:center;gap:8px"><span class="dot" id="dot"></span><span class="big" id="statusText"></span></div>
+        <span class="muted" id="statusSub"></span>
+      </div>
+      <button class="btn red hidden" id="stopBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span data-t="stop"></span></button>
+      <button class="btn green hidden" id="startBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span data-t="start"></span></button>
+      <button class="btn hidden" id="busyBtn" disabled data-t="waking"></button>
+    </section>
+    <div class="err hidden" id="homeErr"></div>
+    <div class="banner pause hidden" id="pauseBanner" role="status"><span style="flex:1" id="pauseText"></span><button class="small" id="resumeBtn" data-t="resumeNow"></button></div>
+    <div class="banner low hidden" id="lowBanner" role="alert"><span style="flex:1" id="lowText"></span><a id="topUp" data-t="topUp"></a></div>
+    <section class="tiles">
+      <div class="card tile"><span class="muted" style="font-size:12px" data-t="tChats"></span><span class="n" id="vChats"></span></div>
+      <div class="card tile" id="proTile"><span class="muted" style="font-size:12px" data-t="tProactive"></span><span class="n" id="vProactive"></span></div>
+      <div class="card tile"><span class="muted" style="font-size:12px" data-t="tExplore"></span><span class="n" id="vExplore"></span></div>
+      <div class="card tile" id="balTile"><span class="muted" style="font-size:12px" data-t="tBalance"></span><span class="n" id="vBalance"></span><span class="muted" style="font-size:11px" id="vSpent"></span></div>
+      <div class="card tile"><span class="muted" style="font-size:12px" data-t="tSearch"></span><span id="vSearchWrap"><span class="n" id="vSearch"></span><div class="bar"><i id="vBar"></i></div></span><span id="vNoWeb" class="hidden"><b style="font-size:14px;color:#4a6380" data-t="noWeb"></b></span></div>
+    </section>
+    <section class="toggles">
+      <label class="card toggle"><span style="flex:1"><b data-t="proactive"></b><span class="muted" style="font-size:12px" id="proHint"></span></span><input type="checkbox" id="proToggle"></label>
+      <label class="card toggle"><span style="flex:1"><b data-t="explore"></b><span class="muted" style="font-size:12px" id="expHint"></span></span><input type="checkbox" id="expToggle"></label>
+    </section>
+    <section class="card feed">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px" data-t="recent"></b><a id="toLogs" data-t="allLogs"></a></div>
+      <div id="feed" style="display:flex;flex-direction:column;gap:7px"></div>
+    </section>
+  </main>
+
+
+  <main class="main hidden" id="page-persona">
+    <div class="pagehead">
+      <div style="flex:1"><h1 data-t="pTitle"></h1><span class="muted" style="font-size:12px" data-t="pSub"></span></div>
+      <label class="field"><span data-t="pName"></span><input id="pName" style="width:130px"></label>
+      <label class="field"><span data-t="pSelf"></span><input id="pSelf" style="width:100px"></label>
+    </div>
+    <div style="display:flex;gap:14px;flex:1;min-height:0">
+      <section style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;overflow:auto">
+        <b style="font-size:14px" data-t="pPersona"></b>
+        <div id="pSections" style="display:flex;flex-direction:column;gap:6px"></div>
+        <p class="hint" data-t="pMoved"></p>
+      </section>
+      <section class="card" style="width:340px;flex-shrink:0;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px" data-t="pExamples"></b><span class="muted" style="font-size:11px" data-t="pExamplesHint"></span></div>
+        <p class="hint" style="background:#f3f8fc;border-radius:8px;padding:8px 10px" data-t="pExamplesExplain"></p>
+        <div class="chat" id="pChat"></div>
+        <div style="display:flex;gap:6px"><button class="small" style="flex:1" id="addUser" data-t="addUser"></button><button class="small" style="flex:1" id="addSelf" data-t="addSelf"></button></div>
+        <div class="tryout" style="border-top:1px solid #e3edf7;padding-top:8px">
+          <label for="tryText" style="font-weight:700;font-size:13px" data-t="pTry"></label>
+          <div style="display:flex;gap:6px"><input id="tryText" class="num" style="flex:1;width:auto"><button class="small" id="tryBtn" data-t="pTryBtn"></button></div>
+          <span class="muted" style="font-size:11px" data-t="pTryHint"></span>
+          <div id="tryOut" style="display:flex;flex-direction:column;gap:4px"></div>
+        </div>
+      </section>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="small" id="pImport" data-t="pImport"></button>
+      <button class="small" id="pExport" data-t="pExport"></button>
+      <button class="small danger" id="pReset" data-t="pReset"></button>
+      <span id="pDirty" class="hidden" style="margin-left:auto;font-size:12px;color:#8a4b00" data-t="pUnsaved"></span>
+      <button class="btn blue" id="pSave" style="margin-left:auto" data-t="save"></button>
+    </div>
+  </main>
+
+  <main class="main hidden" id="page-settings">
+    <div class="pagehead"><div style="flex:1"><h1 data-t="sTitle"></h1><span class="muted" style="font-size:12px" data-t="sSub"></span></div><span class="saved" id="sSaved" style="opacity:0" data-t="savedOk"></span></div>
+    <nav class="stabs" id="sTabs">
+      <button type="button" data-stab="pro" data-t="zTabPro"></button>
+      <button type="button" data-stab="chat" data-t="zTabChat"></button>
+      <button type="button" data-stab="mem" data-t="zTabMem"></button>
+      <button type="button" data-stab="web" data-t="zTabWeb"></button>
+      <button type="button" data-stab="st" data-t="zTabSt"></button>
+      <button type="button" data-stab="bk" data-t="zTabBk"></button>
+      <button type="button" data-stab="qq" data-t="zTabQQ"></button>
+      <button type="button" data-stab="sys" data-t="zTabSys"></button>
+    </nav>
+
+    <div class="spane" data-pane="pro">
+      <section class="grp">
+        <div class="gh"><div class="gt"><b data-t="proactive"></b><span data-t="zProSub"></span></div><input type="checkbox" class="sw" data-set="proactive.enabled"></div>
+        <div class="row col"><div class="rt"><span class="rl" data-t="cling"></span></div><div class="seg" id="cling"></div><span class="rs" id="clingHint"></span></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zDaily"></span></div><div class="rc"><input class="num" type="number" min="0" data-set="proactive.daily_max"><span class="u" data-t="uTimes"></span></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zGap"></span></div><div class="rc"><input class="num" type="number" min="0" data-set="proactive.min_gap_minutes"><span class="u" data-t="uMin"></span></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zNudge"></span><span class="rs" data-t="zNudgeSub"></span></div><div class="rc"><input class="num" type="number" min="0" data-set="proactive.nudge_after_minutes"><span class="u" data-t="uMin"></span></div></div>
+      </section>
+      <section class="grp">
+        <div class="gh"><div class="gt"><b data-t="zQuiet"></b><span data-t="zQuietSub"></span></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zQuietWhen"></span></div><div class="rc"><span class="u" data-t="zFrom"></span><input class="num sm" type="number" min="0" max="23" data-set="proactive.quiet_from"><span class="u" data-t="zTo"></span><input class="num sm" type="number" min="0" max="23" data-set="proactive.quiet_to"><span class="u" data-t="uHour"></span></div></div>
+      </section>
+    </div>
+
+    <div class="spane" data-pane="chat">
+      <section class="grp">
+        <div class="gh"><div class="gt"><b data-t="sChat"></b><span data-t="zChatSub"></span></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="sBubbles"></span><span class="rs" data-t="zBubblesSub"></span></div><div class="rc wide"><input type="range" min="1" max="8" data-set="chat.max_bubbles"><b class="rv" id="vBubbles"></b></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="sContext"></span><span class="rs" data-t="zContextSub"></span></div><div class="rc"><input class="num" type="number" data-set="chat.context_messages"><span class="u" data-t="uMsgs"></span></div></div>
+      </section>
+    </div>
+
+    <div class="spane" data-pane="mem">
+      <section class="grp">
+        <div class="gh"><div class="gt"><b data-t="zMemTidy"></b><span data-t="zMemTidySub"></span></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zRounds"></span><span class="rs" data-t="zRoundsSub"></span></div><div class="rc"><input class="num" type="number" data-set="memory.consolidate_every_rounds"><span class="u" data-t="uRounds"></span></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zIdle"></span></div><div class="rc"><input class="num" type="number" data-set="memory.idle_minutes"><span class="u" data-t="uMin"></span></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zMerge"></span><span class="rs" data-t="zMergeSub"></span></div><div class="rc"><input class="num" type="number" data-set="memory.merge_every"><span class="u" data-t="uItems"></span></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="sKeepBrowse"></span><span class="rs" data-t="zKeepBrowseSub"></span></div><div class="rc"><input class="num" type="number" data-set="memory.keep_browse"><span class="u" data-t="uItems"></span></div></div>
+      </section>
+      <section class="grp">
+        <div class="gh"><div class="gt"><b data-t="zMemKeep"></b><span data-t="zMemKeepSub"></span></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zArchive"></span><span class="rs" data-t="zArchiveSub"></span></div><div class="rc"><input class="num" type="number" min="0" data-set="memory.archive_days"><span class="u" data-t="uDays"></span></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zChatDays"></span><span class="rs" data-t="zChatDaysSub"></span></div><div class="rc"><input class="num" type="number" min="0" data-set="memory.chat_days"><span class="u" data-t="uDays"></span></div></div>
+      </section>
+    </div>
+
+    <div class="spane" data-pane="web">
+      <section class="grp">
+        <div class="gh"><div class="gt"><b data-t="sWeb"></b><span data-t="zWebSub"></span></div><input type="checkbox" class="sw" data-set="web.enabled"></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zSearches"></span><span class="rs" data-t="zSearchesSub"></span></div><div class="rc"><input class="num" type="number" data-set="web.daily_searches"><span class="u" data-t="uTimes"></span></div></div>
+        <div class="warnbox hidden" id="freeWarn"></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zReserve"></span><span class="rs" data-t="zReserveSub"></span></div><div class="rc"><input class="num" type="number" data-set="explore.user_reserve"><span class="u" data-t="uTimes"></span></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zReads"></span><span class="rs" data-t="zReadsSub"></span></div><div class="rc"><input class="num" type="number" data-set="web.reads_per_reply"><span class="u" data-t="uPages"></span></div></div>
+      </section>
+      <section class="grp">
+        <div class="gh"><div class="gt"><b data-t="explore"></b><span data-t="sExploreHint"></span></div><input type="checkbox" class="sw" data-set="explore.enabled"></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zShare"></span><span class="rs" data-t="zShareSub"></span></div><div class="rc"><input class="num" type="number" data-set="explore.share_per_day"><span class="u" data-t="uItems"></span></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zReact"></span><span class="rs" data-t="zReactSub"></span></div><div class="rc"><input type="checkbox" class="sw" data-set="explore.share_react"></div></div>
+        <div class="row react"><div class="rt"><span class="rl" data-t="zColdChars"></span><span class="rs" data-t="zColdCharsSub"></span></div><div class="rc"><input class="num" type="number" min="1" max="30" data-set="explore.share_cold_chars"><span class="u" data-t="uChars"></span></div></div>
+        <div class="row react"><div class="rt"><span class="rl" data-t="zPause"></span><span class="rs" data-t="zPauseSub"></span></div><div class="rc"><input class="num" type="number" min="0" max="168" data-set="explore.share_pause_hours"><span class="u" data-t="uHours"></span></div></div>
+        <div class="row react"><div class="rt"><span class="rl" data-t="zColdMax"></span><span class="rs" data-t="zColdMaxSub"></span></div><div class="rc"><input class="num" type="number" min="1" max="5" data-set="explore.share_cold_max"><span class="u" data-t="uLevels"></span></div></div>
+        <div class="row react"><div class="rt"><span class="rl" data-t="zReactNow"></span><span class="rs" id="shareState"></span></div><div class="rc btns"><button class="small" id="shareReset" data-t="zReactReset"></button></div></div>
+      </section>
+    </div>
+
+    <div class="spane" data-pane="st">
+      <section class="grp">
+        <div class="gh"><div class="gt"><b data-t="stTitle"></b><span data-t="stHint"></span></div><input type="checkbox" class="sw" data-set="stickers.enabled" id="stOn"></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zStEvery"></span><span class="rs" data-t="stEveryHint"></span></div><div class="rc"><input class="num" type="number" data-set="stickers.every"><span class="u" data-t="uReplies"></span></div></div>
+        <div class="row"><div class="rt"><span class="rl" id="stStatus"></span><span class="rs" id="stMoods"></span></div><div class="rc btns"><button class="small" id="stGet" data-t="stGet"></button><button class="small" id="stOpen" data-t="zOpenFolder"></button></div></div>
+        <p class="gf"><span id="stCredit"></span> <a href="#" id="stRepo" data-t="stRepo"></a></p>
+      </section>
+    </div>
+
+    <div class="spane" data-pane="bk">
+      <section class="grp" id="bkCard">
+        <div class="gh"><div class="gt"><b data-t="bkTitle"></b><span id="bkLast"></span></div></div>
+        <div class="row"><div class="rc btns left">
+          <button class="small primary" id="bkNow" data-t="bkNow"></button>
+          <button class="small" id="bkRestore" data-t="bkRestore"></button>
+          <button class="small" id="bkOpen" data-t="bkOpen"></button>
+        </div></div>
+        <p class="hint hidden" id="bkErr" style="color:#b3261e"></p>
+        <div class="row"><div class="rt"><span class="rl" data-t="bkAuto"></span><span class="rs" data-t="bkAutoHint"></span></div><div class="rc"><input type="checkbox" class="sw" data-set="backup.auto"></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="bkKeep"></span></div><div class="rc"><input class="num" type="number" data-set="backup.keep"><span class="u" data-t="uCopies"></span></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="bkWhere"></span><span class="rs path" id="bkFolderPath"></span></div><div class="rc btns"><button class="small" id="bkFolder" data-t="bkChange"></button><button class="small" id="bkFolderReset" data-t="bkDefault"></button></div></div>
+        <p class="gf" data-t="zBkHint"></p>
+      </section>
+    </div>
+
+    <div class="spane" data-pane="qq">
+      <section class="grp">
+        <div class="gh"><div class="gt"><b data-t="platTitle"></b><span data-t="platSub"></span></div></div>
+        <div class="row"><div class="seg plat"><button type="button" data-plat="tg">Telegram</button><button type="button" data-plat="qq" data-t="platQQ"></button></div></div>
+        <p class="gf" data-t="platHint"></p>
+      </section>
+      <section class="grp" id="platTg">
+        <div class="gh"><div class="gt"><b>Telegram</b><span id="tgState"></span></div></div>
+      </section>
+      <section class="grp" id="platQq">
+        <div class="gh"><div class="gt"><b data-t="qqTitle"></b><span data-t="qqSub"></span></div></div>
+        <div class="qqhost" id="qqSet"></div>
+      </section>
+    </div>
+
+    <div class="spane" data-pane="sys">
+      <section class="grp">
+        <div class="gh"><div class="gt"><b data-t="sKeys"></b><span data-t="sKeysHint"></span></div></div>
+        <div id="keyRows" class="keyrows"></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zWarnBelow"></span><span class="rs" data-t="zWarnBelowSub"></span></div><div class="rc"><input class="num" type="number" data-set="deepseek.warn_below"><span class="u" data-t="uYuan"></span></div></div>
+      </section>
+      <section class="grp">
+        <div class="gh"><div class="gt"><b data-t="sSystem"></b></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="sAutostart"></span></div><div class="rc"><input type="checkbox" class="sw" id="autostart"></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="zDataFolder"></span><span class="rs" data-t="zDataFolderSub"></span></div><div class="rc btns"><button class="small" id="sFolder" data-t="zOpen"></button></div></div>
+      </section>
+      <section class="grp danger">
+        <div class="gh"><div class="gt"><b data-t="zDanger"></b><span data-t="zDangerSub"></span></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="sReset"></span><span class="rs" data-t="zResetSub"></span></div><div class="rc btns"><button class="small danger" id="sReset" data-t="zResetBtn"></button></div></div>
+        <div class="row"><div class="rt"><span class="rl" data-t="sDelKeys"></span><span class="rs" data-t="zDelKeysSub"></span></div><div class="rc btns"><button class="small danger" id="sDelKeys" data-t="zDelBtn"></button></div></div>
+      </section>
+    </div>
+  </main>
+
+  <main class="main hidden" id="page-memory">
+    <div class="pagehead">
+      <div style="flex:1"><h1 data-t="mTitle"></h1><span class="muted" style="font-size:12px" id="mOverview"></span></div>
+      <input id="mSearch" class="num" style="width:220px" data-tp="mSearch">
+      <button class="small" id="mTidy" data-t="mTidy"></button>
+    </div>
+    <div class="hint" id="mTidyInfo" style="margin-top:-6px"></div>
+    <div class="tidybox hidden" id="mTidyBox" role="status" aria-live="polite">
+      <span class="spinner" id="mTidySpin" aria-hidden="true"></span>
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+        <span id="mTidyText"></span>
+        <div class="bar"><div id="mTidyBar"></div></div>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" id="mTabs"></div>
+    <div class="chips hidden" id="mKinds"></div>
+    <div id="mList" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="tipbar" style="margin-top:auto"><span data-t="mTip"></span></div>
+  </main>
+  <main class="main hidden" id="page-logs">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px" data-t="navLogs"></b><button class="small" id="openFolder" data-t="openFolder"></button></div>
+    <div class="card logs" id="rawLogs"></div>
+  </main>
+</div>
+
+<script>
+const T = {
+  zh: {
+    wizTitle:'设置大肥鱼', s1:'欢迎与语言', s2:'选择聊天方式', s3:'填写密钥', s4:'和她绑定',
+    privacy:'大约 5 分钟。密钥和聊天只存在这台电脑上。',
+    hello:'嗨，本鱼来啦 (｡•ᴗ•｡)', intro:'一个会记事、会主动找你、还会自己上网逛逛的 AI 伙伴，住在你的 Telegram 或 QQ 里。接下来几步帮她安个家。',
+    whichLang:'她说什么语言？ / Language', changeLater:'· 名字、自称和性格以后都能在「性格」里改', next:'下一步', back:'上一步', copy:'复制', copied:'已复制',
+    tgTitle:'给她一个 Telegram 账号', tgIntro:'她用你自己建的 Telegram 机器人跟你聊。在 Telegram 里跟着做：',
+    tg1:'搜索 @BotFather（认准蓝色认证标记），点“开始”。', tg2:'发送这条命令：',
+    tg3:'按提示起个名字，再起一个以 bot 结尾的用户名，比如 my_dafeiyu_bot。',
+    tg4:'BotFather 会回你一串像 123456789:AAH… 的 Token，复制下来，下一步要用。', tgWarn:'Token 相当于钥匙，别发给任何人。', gotToken:'我拿到 Token 了',
+    keysTitle:'填上密钥', keysIntro:'填好会自动检查能不能用。', required:'· 必填', brain:'· 必填，她的大脑', whereKey:'去哪里拿？',
+    optionalWeb:'· 可选，让她能上网（每月免费 1,000 次）', freeKey:'免费申请', model:'模型',
+    persist:'保存在 Windows 凭据管理器里，下次不用再填，只有你的 Windows 账号能读。',
+    checking:'检查中…', saved:'已保存', notFilled:'不填也行，只是她上不了网', verified:'可用', checkFail:'不能用：',
+    bindTitle:'最后一步：让她认得你', bindIntro:'在 Telegram 里找到 @{bot}，把下面这条发给她。她只认发过这条的人。',
+    waiting:'等你发消息… 她已经醒了', wakingUp:'正在叫醒她…', bound:'绑定好了！她在 Telegram 里跟你打招呼了', oneTime:'这串码只能用一次，别人看到也没关系。', done:'完成',
+    launcher:'启动器', navHome:'主页', navPersona:'性格', navSettings:'设置', navMemory:'记忆', navLogs:'日志',     awake:'{self}醒着呢', asleep:'{self}在睡觉', waking:'正在叫醒…', sleeping:'正在睡下…', stop:'让她睡觉（停止）', start:'叫醒她（启动）',
+    sub:'@{bot} · {model} · 已运行 {up}', subStopped:'点右边按钮叫醒她', hours:'{h} 小时 {m} 分', minutes:'{m} 分钟',
+    tChats:'今天聊天', tProactive:'主动找你', tExplore:'自己逛了', tSearch:'搜索额度', unitChats:' 条', unitTimes:' 次', unitRounds:' 轮', noWeb:'没接上网',
+    proactive:'主动找我', explore:'自己逛网页',
+    proOn:'想你了会来找你，每天最多 {n} 次', proOff:'已暂停，不会主动找你', proZero:'每天次数设成了 0，等于关闭',
+    expOn:'有空就按兴趣去逛，看到有意思的告诉你', expOff:'已暂停，不会自己去逛', expNoKey:'要填 Tavily Key 才能上网',
+    recent:'最近动态', allLogs:'查看全部日志', nothing:'还没有动态', openFolder:'打开数据文件夹',
+    fReply:'回复了你一条消息', fProactive:'主动找你：发了 {n} 条', fShared:'主动找你：分享了读到的东西', fExplore:'自己逛：读了 {a} 个网页，记下 {b} 件事',
+    fNoExplore:'醒来想了想，这次没去逛', fQuiet:'醒来想了想，没打扰你', fMemory:'记忆整理完成：新增 {n} 条', fSearch:'帮你查东西：搜索了一次', fRead:'帮你查东西：读了一个网页',
+    fBound:'和你绑定成功', fStarted:'醒过来了', fStopped:'睡着了', fError:'出了点问题，详情看日志'
+  },
+  en: {
+    wizTitle:'Set up Dafeiyu', s1:'Welcome & language', s2:'Choose a chat app', s3:'Enter keys', s4:'Bind',
+    privacy:'About 5 minutes. Your keys and chats stay on this computer.',
+    hello:"Hi, Fishy's here (｡•ᴗ•｡)", intro:"An AI companion who lives in your Telegram: remembers things, reaches out on her own, and wanders the web. Let's give her a home.",
+    whichLang:'Which language? / 语言', changeLater:'· Name, how she calls herself and personality can all be changed later under Persona', next:'Next', back:'Back', copy:'Copy', copied:'Copied',
+    tgTitle:'Give her a Telegram account', tgIntro:'She chats through a Telegram bot you create. In Telegram:',
+    tg1:'Search for @BotFather (with the blue check mark) and tap Start.', tg2:'Send this command:',
+    tg3:'Pick a name, then a username ending in bot, e.g. my_dafeiyu_bot.',
+    tg4:'BotFather replies with a token like 123456789:AAH…. Copy it for the next step.', tgWarn:'The token is a key. Never share it.', gotToken:'I have the Token',
+    keysTitle:'Add your keys', keysIntro:'Each key is checked as soon as you enter it.', required:'· required', brain:'· required, her brain', whereKey:'Where do I get it?',
+    optionalWeb:'· Optional, lets her use the web (1,000 free a month)', freeKey:'Get one free', model:'Model',
+    persist:'Saved in Windows Credential Manager so you need not enter it again. Only your Windows account can read it.',
+    checking:'Checking…', saved:'Saved', notFilled:'Fine to skip; she just cannot use the web', verified:'Works', checkFail:'Not working: ',
+    bindTitle:'Last step: let her know you', bindIntro:'In Telegram, open @{bot} and send her the message below. She only talks to whoever sends it.',
+    waiting:"Waiting for your message… she's awake, she just needs to meet you", wakingUp:'Waking her up…', bound:'Done! She said hi to you in Telegram', oneTime:'The code works once only, so it is fine if someone sees it.', done:'Done',
+    launcher:'Launcher', navHome:'Home', navPersona:'Persona', navSettings:'Settings', navMemory:'Memory', navLogs:'Logs',     awake:'{self} is awake', asleep:'{self} is asleep', waking:'Waking up…', sleeping:'Going to sleep…', stop:'Put her to sleep (Stop)', start:'Wake her up (Start)',
+    sub:'@{bot} · {model} · up {up}', subStopped:'Use the button on the right to wake her', hours:'{h}h {m}m', minutes:'{m} min',
+    tChats:'Chats today', tProactive:'Reached out', tExplore:'Browsed', tSearch:'Searches', unitChats:'', unitTimes:'', unitRounds:' rounds', noWeb:'No web access',
+    proactive:'Reach out to me', explore:'Browse on her own',
+    proOn:'Messages you when she misses you, up to {n} a day', proOff:'Paused; she will not message first', proZero:'Set to 0 a day, so it is off',
+    expOn:'Browses her interests when free and tells you what is fun', expOff:'Paused; she will not browse', expNoKey:'Needs a Tavily key to use the web',
+    recent:'Recent activity', allLogs:'All logs', nothing:'Nothing yet', openFolder:'Open data folder',
+    fReply:'Replied to you', fProactive:'Reached out: {n} message(s)', fShared:'Messaged you: shared something she read', fExplore:'Browsed: read {a} page(s), remembered {b} thing(s)',
+    fNoExplore:'Woke up, decided not to browse', fQuiet:'Woke up, decided not to disturb you', fMemory:'Memory tidied: {n} new', fSearch:'Looked something up for you', fRead:'Read a page for you',
+    fBound:'Bound to you', fStarted:'Woke up', fStopped:'Fell asleep', fError:'Something went wrong (see the log)'
+  }
+};
+let L = 'zh', S = null, step = 1, picked = 'zh', checked = {}, timer = null;
+Object.assign(T.zh, {
+  subQQ:'QQ · {contact} · {model} · 已运行 {up}',
+  pTitle:'她是谁', pSub:'改完点保存，马上生效', pName:'名字', pSelf:'自称', pPersona:'人设',
+  pMoved:'她多久找你一次、一次发几条，在「设置」里调。', pExamples:'示范对话', pExamplesHint:'她主要照这些学语气',
+  tBalance:'DeepSeek 余额', spentToday:'今天约花了 ¥{n}', balanceUnknown:'暂时查不到',
+  pausedUntil:'主动找你和自己逛已暂停，{until} 自动恢复。你发消息她照常回。', pausedForever:'主动找你和自己逛已暂停，点“现在恢复”或给她发 /resume。你发消息她照常回。',
+  pausedHint:'暂停中，到点自动恢复', resumeNow:'现在恢复', topUp:'去充值',
+  lowBalance:'DeepSeek 余额只剩 ¥{total}，低于提醒线 ¥{warn}。用完她就回不了消息。', noBalance:'DeepSeek 余额用完了，她回不了消息。充值后自动恢复。',
+  fPaused:'你让她暂停了', fResumed:'你让她恢复了',
+  eConflict:'这个 Telegram 机器人被另一个程序占用了（比如旧版 start.cmd 或别的电脑）。关掉它，她会自己恢复。',
+  pExamplesExplain:'这是给她看的说话样板，不是真实聊天：白色是对方说的，蓝色是她回的，连着发几条就写几个蓝色气泡。她只学语气、长短和颜文字，不会当成发生过的事。',
+  addUser:'+ 对方说一句', addSelf:'+ 她回一句', pTry:'试一句', pTryBtn:'试试', pTryHint:'用还没保存的性格回一句，不会进记忆',
+  pImport:'导入角色', pExport:'导出角色', pReset:'恢复默认', pUnsaved:'有未保存的修改', save:'保存',
+  pResetConfirm:'恢复成默认性格？现在的人设和示范对话会被覆盖，建议先导出。', pLeave:'性格还没保存，确定离开？',
+  pBaseline:'建议保留：不编造、不假装真人', emoji:'颜文字', eFew:'少', eNormal:'适中', eMany:'多', eCustom:'（你手动改过这句）',
+  trying:'想一想…', tryFail:'试不了：', imported:'导入成功', importOther:'这个角色是另一种语言写的，她会用那种语言说话。', importFail:'导入失败：',
+  sTitle:'设置', sSub:'改了就自动保存，马上生效', savedOk:'✓ 已保存', on:'开启', cling:'黏人程度',
+  calm:'克制', normalLv:'默认', clingy:'很黏', custom:'自定义',
+  clingCalm:'有正事或特别想你才找。', clingNormal:'想到什么好玩的就来戳戳你。', clingClingy:'一有空就想找你说话。',
+  clingText:'她每天最多主动找你 {n} 次，两次至少隔 {gap}。{extra}你没回她只追一句，然后安静等你。黏人程度只管频率，不改语气。',
+    sChat:'聊天', sBubbles:'一次最多发几条',   sContext:'记住最近几条原话',     sWeb:'上网', freeWarn:'超过 {n} 次的话，Tavily 免费额度（每月 1,000 次）可能撑不到月底。',   sExploreHint:'留给你之外的次数，平均分到一天里', partyDone:'设置完成，{name}醒来啦', sKeys:'密钥与模型', sKeysHint:'换了密钥或模型，她会自动重新醒来。',
+  change:'更换', ok:'确定', cancel:'取消', notSet:'未填写', sSystem:'系统', sAutostart:'开机自动启动', sDelKeys:'删除已保存的密钥',
+  sDelConfirm:'删除所有保存的密钥？她会停下，下次打开要重新设置。', stTitle:'表情包', stHint:'聊到合适时，她会按心情发一张表情包。', stEveryHint:'越小发得越勤，默认 4。', stLoading:'正在下载表情包：{done}/{total}', stReady:'表情包已就绪，共 {n} 张', stMissing:'表情包只下载了 {done}/{total} 张，可能是网络问题', stMoods:'她会用到的：', stGet:'补全下载', stOpen:'打开表情包文件夹', stCredit:'默认表情包为「{name}」：{credits}。{license}，非商用同人作品；本程序不附带这些图片，首次启动时从作者的原仓库下载到你的电脑，仅供个人使用。', stRepo:'查看原仓库', bkTitle:'备份与恢复', bkNow:'立即备份', bkRestore:'从备份恢复…', bkOpen:'打开备份文件夹', bkAuto:'每天自动备份一次', bkAutoHint:'启动器开着时，每天自动备份一份。', bkKeep:'自动备份最多保留几份', bkWhere:'备份存在', bkChange:'换个地方', bkDefault:'用默认位置', bkLast:'上次备份：{when} · 共 {n} 份', bkNone:'还没有备份过', bkFirst:'动手之前，要不要先备份一下她？', bkFail:'备份出错了：{e}', bkBad:'没法恢复：{e}', bkErr_not_a_backup:'这不是大肥鱼的备份文件', bkErr_damaged:'这个备份文件坏了', bkRestoreConfirm:'用 {when} 的备份恢复？她现在的记忆、聊天和性格会被替换。恢复前会先自动备份现在的样子，后悔还能换回来。', bkRestored:'恢复好了，她回到了备份时的样子。', sReset:'全部恢复默认', sResetConfirm:'所有设置恢复默认？性格、密钥和记忆不受影响。',
+  hoursU:' 小时', minutesU:' 分钟',
+  mTitle:'她记得的事', mOverview:'关于你 {u} 条 · 她自己 {s} 条 · 她逛过 {b} 篇 · 上次整理 {last}', mSearch:'搜索，比如 猫',
+  mergedFrom:'整理时由 {n} 条记忆合并而成', zReact:'看你的反应调整分享', zReactSub:'你回得很淡（“这样啊”“好哦”），她就少分享一阵；你接话了就慢慢恢复。关掉就按固定次数分享。', zColdChars:'几个字以内算冷场', zColdCharsSub:'分享后 3 小时内你回的第一句，不超过这个字数、又没有问号或感叹，就算冷场。', zPause:'冷场后暂停分享', zPauseSub:'冷场一次后，这段时间完全不分享。填 0 就不暂停，只拉长间隔。', zColdMax:'最多冷到几级', zColdMaxSub:'每冷场一次升一级，分享间隔翻倍；接话一次降一级。冷场期间聊天时也不主动提读到的东西。', zReactNow:'现在', zReactReset:'重置', reactOk:'正常，没有冷场。', reactCold:'冷场 {n} 级：分享间隔是平时的 {x} 倍，聊天时不主动讲读到的东西。', reactPause:'暂停分享到 {when}。', reactOff:'没开，按固定次数分享。', uChars:'个字', uHours:'小时', uLevels:'级', zTabQQ:'聊天方式', platTitle:'她在哪里跟你聊', platSub:'二选一。换了她会重新醒来一次，记忆、性格和聊天记录两边共用。', platQQ:'QQ', platHint:'Telegram：她用机器人跟你聊。QQ：用这台电脑上的 QQ 登录她自己的号，电脑和 QQ 要一直开着。', tgNoToken:'还没填 Telegram Token，去「密钥与系统」里填。', tgOk:'已连接 @{bot}。', tgAsleep:'她在睡，叫醒后会连上 Telegram。', qqTitle:'QQ（她自己的号）', qqSub:'用这台电脑上的 QQ 登录她的号，收发都在后台。', qqS1:'打开 QQ', qqS2:'登录她的号', qqS3:'认出你', qqNoUia:'这台电脑用不了 QQ 模式：{e}', qqNotInstalled:'这台电脑没装 QQ。', qqGet:'下载 QQ', qqOpen:'打开 QQ', qqOpening:'正在打开 QQ…', qqRunning:'QQ 已打开。', qqLoginAfter:'先打开 QQ。', qqScan:'用手机 QQ 扫码，登录她的号。', qqOnline:'已登录：{nick}', qqOnlineAnon:'已登录。', qqPickAfter:'登录后再做这一步。', qqPick:'用你的 QQ 给她发一句话，再点下面你的名字。', qqPickEmpty:'还没收到，稍等几秒。', qqThisIsMe:'这是我', qqPicking:'正在打开聊天窗口…', qqPickFail:'没打开成功，再点一次。', qqLinked:'已连接：{contact}', qqChatOk:'聊天窗口可以最小化，别关掉。', qqChatMissing:'聊天窗口被关了，点“重新打开”。', qqChatAsleep:'她还在睡，去主页叫醒她。', qqReopen:'重新打开', qqUnbind:'换一个人', unread:'新消息', qqWarn:'用的是官方 QQ，不改 QQ、不破解协议。电脑锁屏或睡眠时她收发不了。建议给她单独注册一个号。', platWizTitle:'她在哪里跟你聊', platWizIntro:'选一个就行，以后可以在设置里换。', platTgSub:'最稳定。要你建一个 Telegram 机器人。', platQqSub:'用这台电脑上的 QQ 登录她的号。要给她准备一个 QQ 号，电脑要一直开着。', w2qqText:'选了 QQ：下一步只填 DeepSeek（必填）和 Tavily（可选）。最后一步会带你打开 QQ、登录她的号、认出你。请先准备好给她用的 QQ 号。', bindIntroQQ:'按下面三步来，第三步完成后就能开始聊了。', zTabPro:'主动找我', zTabChat:'聊天', zTabMem:'记忆', zTabWeb:'上网', zTabSt:'表情包', zTabBk:'备份', zTabSys:'密钥与系统', zProSub:'她多久主动找你一次。只管频率，不改语气。', zDaily:'每天最多主动找你', zGap:'两次之间至少隔', zNudge:'你没回，隔多久追一句', zNudgeSub:'只追一句，然后安静等你。', zQuiet:'夜里免打扰', zQuietSub:'这段时间她不主动找你；90 分钟内你们还在聊就不受影响。两个数一样就是关闭。', zQuietWhen:'时间段', zFrom:'从', zTo:'点 到', uHour:'点', zChatSub:'她回你消息时的习惯。', zBubblesSub:'她自己决定发几条，这是上限，多出来的会合并。', zContextSub:'越多越连贯，也越费钱；更早的靠长期记忆。', zMemTidy:'整理记忆', zMemTidySub:'把聊天整理成记忆、合并重复的。整理前自动备份。', zRounds:'每聊几轮整理一次', zRoundsSub:'聊完闲下来也会整理一次。', zIdle:'空闲多久算聊完', zMerge:'新增多少条记忆合并一次', zMergeSub:'合并重复的、收起过时的琐事，只归档不删除。', zKeepBrowseSub:'更早的、没讲给你听的，按天写成一段回顾。', zMemKeep:'保留与清理', zMemKeepSub:'过期的会永久删除。填 0 就是一直保留。', zArchive:'已归档的内容保留', zArchiveSub:'归档的记忆、合并前的原文、压缩前的摘要。最近几份备份里还能找到。', zChatDays:'原始聊天记录保留', zChatDaysSub:'只删已经整理进记忆的；最近 30 条永远保留。', zWebSub:'帮你查东西，也让她自己逛网页。', zSearches:'每天最多搜索', zSearchesSub:'Tavily 免费版每月 1,000 次，每天 32 次左右刚好用完。读网页不算次数。', zReserve:'其中留给你提问', zReserveSub:'剩下的给她自己逛。', zReads:'每次回复最多读', zReadsSub:'搜到结果后点开细看几个网页。', zShare:'每天主动分享发现', zShareSub:'只挑她打满分的；你问她随时会讲。填 0 就只在你问时讲。', zStEvery:'两张之间至少隔', zOpenFolder:'打开文件夹', zBkHint:'备份包含记忆、聊天、性格和设置，不含密钥。手动备份不会被自动删除。放进 OneDrive 这类同步文件夹更保险。', zWarnBelow:'余额提醒', zWarnBelowSub:'DeepSeek 余额低于这个数时提醒你。', zDataFolder:'数据文件夹', zDataFolderSub:'她的记忆、设置、日志都存在这里。', zOpen:'打开', zDanger:'重置', zDangerSub:'动手前会先问你要不要备份。', zResetSub:'所有设置恢复默认，不动记忆、聊天和性格。', zResetBtn:'恢复默认', zDelKeysSub:'换电脑或不用了再删，删了要重新填。', zDelBtn:'删除', uTimes:'次', uMin:'分钟', uMsgs:'条', uRounds:'轮', uItems:'条', uDays:'天', uPages:'个网页', uReplies:'次回复', uCopies:'份', uYuan:'元', mWeekSum:'一周回顾', mShowOld:'显示更早的（{n} 条）', mOnlyOld:'最近 7 天没有新的，点下面看更早的。', tidyWeek:'正在把 {day} 那周的聊天摘要写成一周回顾（第 {n} 步，共 {total} 步）', tidyWeeksDone:'另外写了 {w} 段一周聊天回顾。', tidyKeywords:'正在给记忆补提示词，换个说法也能想起来（第 {n} 步，共 {total} 步）', tidySplit:'正在把太长的记忆拆成一件一件的（第 {n} 步，共 {total} 步）', tidyPromise:'正在检查约定有没有做完、过没过时（第 {n} 步，共 {total} 步）', tidySplitDone:'拆开了 {s} 条太长的记忆。', tidyKwDone:'给 {k} 条记忆补了提示词。', tidyDayMerge:'正在把 {day} 那天的几段回顾合成一段（第 {n} 步，共 {total} 步）', tidyProfile:'正在更新她记着的你的基本情况（第 {n} 步，共 {total} 步）', tidyDaysDone:'把 {d} 天的回顾各合成了一段。', tidyProfileDone:'更新了 {p} 条你的基本情况。', tidyQueued:'已经叫她整理了，忙完手头的事就开始…', tidyBackup:'先备份一下她的记忆……', tidyReview:'正在写 {day} 那天的回顾（第 {n} 步，共 {total} 步）', tidyMerge:'正在合并关于你的重复记忆（第 {n} 步，共 {total} 步）', tidyMergeSelf:'正在合并她自己的重复记忆（第 {n} 步，共 {total} 步）', tidyDone:'整理好了：写了 {r} 段回顾（收起 {b} 条网页原文），合并 {m} 条，收起 {a} 条。', tidyNothing:'看了一圈，现在没有需要整理的。', tidyFailed:'这次没整理成功，过一会儿自动再试，原因在日志里。', mMergedTab:'已整理', mRawTab:'读过的', mArchived:'已归档', mArchivedOn:'{date} 归档', mRestore:'恢复', mArchiveBtn:'归档', mArchiveSure:'确定归档？', mReview:'当天回顾', mTidy:'立即整理', mTidying:'整理中…', mTidyAsleep:'她醒着才能整理，先去主页叫醒她。', mTidyNever:'还没做过长期整理。攒够了会自动整理，整理前先备份。', mTidyLast:'上次整理：{when}。{b} 条网页记忆写成 {r} 段回顾，合并 {m} 条，归档 {a} 条。整理掉的都在“已归档”里，可以恢复。', sKeepBrowse:'网页记忆保留几条原文', mUser:'关于你', mSelf:'她自己', mBrowse:'她逛过的', mSum:'聊天摘要', all:'全部',
+  k_core:'核心', k_experience:'经历', k_person:'身边的人', k_promise:'约定', k_impression:'她的猜测', k_opinion:'观点喜好', k_interest:'感兴趣',
+  guessNote:'这是她的推测，不是你说过的事，她用的时候会带点不确定。', corrected:'被纠正过 {n} 次', showOld:'显示以前的说法', hideOld:'收起',
+  notShared:'还没讲给你', sharedTag:'已经讲给你了', topic:'主题：', mEmpty:'这里还没有内容', never:'还没有',
+  mTip:'她记错了？在聊天里直接说“不对，……”，下次整理时会更新。整条都错，就把鼠标移上去点“归档”。'
+});
+Object.assign(T.en, {
+  subQQ:'QQ · {contact} · {model} · up {up}',
+  waiting:'Waiting for your message… she is already awake',
+  intro:'An AI companion who remembers things, reaches out on her own and browses the web, living in your Telegram or QQ. A few steps to set her up.',
+  pTitle:'Who she is', pSub:'Click Save and it applies right away', pName:'Name', pSelf:'Calls herself', pPersona:'Persona',
+  pMoved:'How often she messages you and how many bubbles she sends are in Settings.', pExamples:'Example chats', pExamplesHint:'She mostly copies her tone from these',
+  tBalance:'DeepSeek balance', spentToday:'about ¥{n} today', balanceUnknown:'unavailable',
+  pausedUntil:'Reaching out and browsing are paused until {until}. She still replies to you.', pausedForever:'Reaching out and browsing are paused. Click Resume now or send her /resume. She still replies to you.',
+  pausedHint:'Paused, resumes automatically', resumeNow:'Resume now', topUp:'Top up',
+  lowBalance:'DeepSeek balance is down to ¥{total}, below your alert of ¥{warn}. When it runs out she cannot reply.', noBalance:'DeepSeek balance is used up, so she cannot reply. She is back once you top up.',
+  fPaused:'You paused her', fResumed:'You resumed her',
+  eConflict:'Another program is using this Telegram bot (an old start.cmd or another computer). Close it and she recovers by herself.',
+  pExamplesExplain:'A speaking sample for her, not real chats: white is the other person, blue is her reply, one blue bubble per message. She copies tone, length and emoticons only, and never treats these as things that happened.',
+  addUser:'+ They say', addSelf:'+ She replies', pTry:'Try a line', pTryBtn:'Try', pTryHint:'Replies once with the unsaved persona; nothing goes into memory',
+  pImport:'Import', pExport:'Export', pReset:'Reset to default', pUnsaved:'Unsaved changes', save:'Save',
+  pResetConfirm:'Go back to the default persona? The current persona and examples are replaced; export first to keep them.', pLeave:'The persona is not saved. Leave anyway?',
+  pBaseline:'Keep these: no making things up, no pretending to be human', emoji:'Kaomoji', eFew:'Few', eNormal:'Some', eMany:'Lots', eCustom:'(you edited this line yourself)',
+  trying:'Thinking…', tryFail:'Could not try: ', imported:'Imported', importOther:'This character is written in another language; she will speak that language.', importFail:'Import failed: ',
+  sTitle:'Settings', sSub:'Changes save automatically and apply right away', savedOk:'✓ Saved', on:'On', cling:'Clinginess',
+  calm:'Calm', normalLv:'Default', clingy:'Clingy', custom:'Custom',
+  clingCalm:'Only when there is something real to say, or she really misses you.', clingNormal:'Pokes you whenever she thinks of something fun.', clingClingy:'Wants to talk whenever she is free.',
+  clingText:'She messages you first at most {n} times a day, at least {gap} apart. {extra}If you do not reply she follows up once, then waits quietly. This sets how often, not how she talks.',
+    sChat:'Chat', sBubbles:'Max messages per reply',   sContext:'Recent messages remembered word for word',     sWeb:'Web', freeWarn:'Above {n}, the free Tavily quota (1,000 a month) may not last the month.',   sExploreHint:'Whatever is not kept for you, spread over the day', partyDone:'All set, {name} is waking up', sKeys:'Keys & model', sKeysHint:'After changing a key or model she wakes up again by herself.',
+  change:'Change', ok:'OK', cancel:'Cancel', notSet:'Not set', sSystem:'System', sAutostart:'Start with Windows', sDelKeys:'Delete saved keys',
+  sDelConfirm:'Delete all saved keys? She stops, and setup runs again next time.', stTitle:'Stickers', stHint:'When it fits, she sends a sticker that matches her mood.', stEveryHint:'Smaller means more often. Default 4.', stLoading:'Downloading stickers: {done}/{total}', stReady:'Stickers ready, {n} in total', stMissing:'Only {done}/{total} stickers downloaded; probably the network', stMoods:'Moods she uses: ', stGet:'Download the rest', stOpen:'Open sticker folder', stCredit:'The default pack is “{name}”: {credits}. {license}, non-commercial fan work. This app does not ship the images; they are downloaded from the authors’ repository to your computer on first run, for personal use only.', stRepo:'View original repository', bkTitle:'Backup & restore', bkNow:'Back up now', bkRestore:'Restore from backup…', bkOpen:'Open backup folder', bkAuto:'Back up once a day', bkAutoHint:'While the launcher is open, she is backed up once a day.', bkKeep:'Daily backups to keep', bkWhere:'Backups are saved in', bkChange:'Change', bkDefault:'Use default', bkLast:'Last backup: {when} · {n} in total', bkNone:'No backups yet', bkFirst:'Back her up first before doing this?', bkFail:'Backup failed: {e}', bkBad:'Cannot restore: {e}', bkErr_not_a_backup:'This is not a Dafeiyu backup', bkErr_damaged:'This backup file is damaged', bkRestoreConfirm:'Restore the backup from {when}? Her current memories, chats and persona are replaced. The current state is backed up first, so you can switch back.', bkRestored:'Restored. She is back to how she was at that backup.', sReset:'Reset all to default', sResetConfirm:'Reset all settings to default? Persona, keys and memories stay.',
+  hoursU:' h', minutesU:' min',
+  mTitle:'What she remembers', mOverview:'About you {u} · Herself {s} · Browsed {b} · Last tidied {last}', mSearch:'Search, e.g. cat',
+  mergedFrom:'Merged from {n} memories while tidying', zReact:'Adjust sharing to your reactions', zReactSub:'Flat replies ("oh ok") make her share less for a while; engaging brings it back. Off = a fixed number of shares.', zColdChars:'Flat if this short or shorter', zColdCharsSub:'Your first reply within 3 hours of a share is flat if it is this short and has no question or excitement.', zPause:'Pause sharing after a flat reply', zPauseSub:'After a flat reply, no sharing for this long. 0 = no pause, only wider spacing.', zColdMax:'Most levels', zColdMaxSub:'Each flat reply adds a level and doubles the spacing; engaging removes one. Meanwhile she does not bring up what she read.', zReactNow:'Now', zReactReset:'Reset', reactOk:'Normal, no flat replies.', reactCold:'Level {n}: shares are spaced {x}× wider, and she does not bring up what she read in chat.', reactPause:'Sharing paused until {when}.', reactOff:'Off: a fixed number of shares.', uChars:'chars', uHours:'h', uLevels:'levels', zTabQQ:'Chat app', platTitle:'Where she chats with you', platSub:'Pick one. She wakes up again after a switch; memories, persona and chats are shared.', platQQ:'QQ', platHint:'Telegram: she chats through a bot. QQ: her own account in the QQ app on this computer, which must stay on with QQ open.', tgNoToken:'No Telegram token yet. Add it under Keys & system.', tgOk:'Connected as @{bot}.', tgAsleep:'She is asleep; she connects to Telegram when woken.', qqTitle:'QQ (her own account)', qqSub:'QQ on this computer, logged in as her. Everything runs in the background.', qqS1:'Open QQ', qqS2:'Log in as her', qqS3:'Find you', qqNoUia:'QQ mode does not work on this computer: {e}', qqNotInstalled:'QQ is not installed.', qqGet:'Get QQ', qqOpen:'Open QQ', qqOpening:'Opening QQ…', qqRunning:'QQ is open.', qqLoginAfter:'Open QQ first.', qqScan:'Scan with mobile QQ to log in as her.', qqOnline:'Logged in: {nick}', qqOnlineAnon:'Logged in.', qqPickAfter:'Log in first.', qqPick:'Send her a message from your QQ, then click your name below.', qqPickEmpty:'Nothing yet; give it a few seconds.', qqThisIsMe:'That’s me', qqPicking:'Opening the chat window…', qqPickFail:'Could not open it. Try again.', qqLinked:'Connected: {contact}', qqChatOk:'You can minimize the chat window, just don’t close it.', qqChatMissing:'The chat window was closed. Click Reopen.', qqChatAsleep:'She is asleep. Wake her on the home page.', qqReopen:'Reopen', qqUnbind:'Pick someone else', unread:'new', qqWarn:'Uses the official QQ app, unmodified. She cannot chat while the computer is locked or asleep. An account just for her is best.', platWizTitle:'Where she chats with you', platWizIntro:'Pick one; you can switch later in Settings.', platTgSub:'Most stable. You create a Telegram bot.', platQqSub:'Her own account in QQ on this computer. Needs a QQ account for her and a computer that stays on.', w2qqText:'QQ chosen: next, only DeepSeek (required) and Tavily (optional). The last step opens QQ, logs in as her and finds you. Have a QQ account ready for her.', bindIntroQQ:'Follow the three steps below; once the third is done you can start chatting.', zTabPro:'Reaching out', zTabChat:'Chat', zTabMem:'Memory', zTabWeb:'Web', zTabSt:'Stickers', zTabBk:'Backup', zTabSys:'Keys & system', zProSub:'How often she messages you first. Frequency only, not how she talks.', zDaily:'At most per day', zGap:'At least this long between', zNudge:'Follow up if you do not reply after', zNudgeSub:'Only once, then she waits quietly.', zQuiet:'Quiet hours', zQuietSub:'She will not message first in these hours, unless you talked in the last 90 minutes. The same number twice turns it off.', zQuietWhen:'Hours', zFrom:'From', zTo:':00 to', uHour:':00', zChatSub:'How she replies to your messages.', zBubblesSub:'She decides how many to send; this is the cap, extra lines are merged.', zContextSub:'More is more coherent and costs more; older things live in long-term memory.', zMemTidy:'Tidying memory', zMemTidySub:'Turns chats into memories and merges repeats. Backed up first.', zRounds:'Tidy every', zRoundsSub:'She also tidies when a chat goes quiet.', zIdle:'Conversation over after idle', zMerge:'Merge after new memories', zMergeSub:'Merges repeats and puts away outdated small things. Archive only, never delete.', zKeepBrowseSub:'Older ones she never told you about become one review per day.', zMemKeep:'Keeping & cleaning', zMemKeepSub:'Expired items are deleted for good. 0 keeps them forever.', zArchive:'Keep archived items for', zArchiveSub:'Archived memories, originals of merged ones, summaries already folded. Recent backups still have them.', zChatDays:'Keep raw chat messages for', zChatDaysSub:'Only messages already in memory are deleted; the last 30 always stay.', zWebSub:'Looking things up for you, and browsing on her own.', zSearches:'Searches per day', zSearchesSub:'Free Tavily gives 1,000 a month, about 32 a day. Reading pages does not count.', zReserve:'Kept for your questions', zReserveSub:'The rest is for her own browsing.', zReads:'Pages read per reply', zReadsSub:'Pages she opens to read after a search.', zShare:'Finds shared per day', zShareSub:'Only her top-rated finds; ask and she tells you anytime. 0 = only when asked.', zStEvery:'At least this many apart', zOpenFolder:'Open folder', zBkHint:'A backup holds memories, chats, persona and settings, not keys. Manual backups are never deleted automatically. A synced folder such as OneDrive is safer.', zWarnBelow:'Low balance alert', zWarnBelowSub:'Warns you when the DeepSeek balance drops below this.', zDataFolder:'Data folder', zDataFolderSub:'Her memories, settings and logs live here.', zOpen:'Open', zDanger:'Reset', zDangerSub:'You are offered a backup first.', zResetSub:'All settings go back to default; memories, chats and persona stay.', zResetBtn:'Reset', zDelKeysSub:'For moving computers or stopping; you will need to enter them again.', zDelBtn:'Delete', uTimes:'times', uMin:'min', uMsgs:'msgs', uRounds:'rounds', uItems:'items', uDays:'days', uPages:'pages', uReplies:'replies', uCopies:'copies', uYuan:'¥', mWeekSum:'Weekly review', mShowOld:'Show earlier ({n})', mOnlyOld:'Nothing new in the last 7 days; see earlier ones below.', tidyWeek:'Writing the weekly review for the week of {day} (step {n} of {total})', tidyWeeksDone:' Also wrote {w} weekly chat review(s).', tidyKeywords:'Adding cue words so she recalls things however you say them (step {n} of {total})', tidySplit:'Splitting overlong memories into single things (step {n} of {total})', tidyPromise:'Checking which promises are kept or out of date (step {n} of {total})', tidySplitDone:' Split {s} overlong memories.', tidyKwDone:' Added cue words to {k} memories.', tidyDayMerge:'Combining the reviews of {day} into one (step {n} of {total})', tidyProfile:'Updating what she knows about you (step {n} of {total})', tidyDaysDone:' Combined the reviews of {d} day(s).', tidyProfileDone:' Updated {p} line(s) about you.', tidyQueued:'Asked her to tidy; she starts once she is free…', tidyBackup:'Backing up her memory first…', tidyReview:'Writing the review for {day} (step {n} of {total})', tidyMerge:'Merging repeated memories about you (step {n} of {total})', tidyMergeSelf:'Merging her own repeated memories (step {n} of {total})', tidyDone:'Done: {r} reviews written ({b} browsing notes put away), {m} merged, {a} put away.', tidyNothing:'Looked through everything; nothing needs tidying right now.', tidyFailed:'This tidy did not work; she tries again later. Details are in the log.', mMergedTab:'Tidied', mRawTab:'Read', mArchived:'Archived', mArchivedOn:'archived {date}', mRestore:'Restore', mArchiveBtn:'Archive', mArchiveSure:'Archive it?', mReview:'Daily review', mTidy:'Tidy now', mTidying:'Tidying…', mTidyAsleep:'She can only tidy while awake. Wake her on the home page.', mTidyNever:'No long-term tidy yet. It runs by itself once enough piles up, after a backup.', mTidyLast:'Last tidy: {when}. {b} browsing notes became {r} reviews, {m} merged, {a} archived. Everything tidied away is under Archived and can be restored.', sKeepBrowse:'Browsing notes kept word for word', mUser:'About you', mSelf:'Herself', mBrowse:'Browsed', mSum:'Chat summaries', all:'All',
+  k_core:'Core', k_experience:'Experience', k_person:'People', k_promise:'Promise', k_impression:'Her guess', k_opinion:'Opinion', k_interest:'Interest',
+  guessNote:'Her own guess, not something you said; she uses it with some doubt.', corrected:'Corrected {n} time(s)', showOld:'Show earlier versions', hideOld:'Hide',
+  notShared:'Not told you yet', sharedTag:'Already told you', topic:'Topic: ', mEmpty:'Nothing here yet', never:'never',
+  mTip:'She got something wrong? Just tell her "no, …" in chat and it is fixed at the next tidy. If a whole item is wrong, hover it and click Archive.'
+});
+
+/* ---------- persona page ---------- */
+let P = null, pOpen = 1, pDirty = false;
+const el = (tag, attrs = {}, text) => { const e = document.createElement(tag); Object.assign(e, attrs); if (text != null) e.textContent = text; return e; };
+function markDirty() { pDirty = true; $('pDirty').classList.remove('hidden'); }
+async function loadPersona() {
+  P = await api().get_persona(); pDirty = false; $('pDirty').classList.add('hidden');
+  $('pName').value = P.name; $('pSelf').value = P.self_call; renderPersona();
+}
+function renderPersona() {
+  const box = $('pSections'); box.innerHTML = '';
+  P.sections.forEach((s, i) => {
+    const baseline = /底线|Bottom/i.test(s.title);
+    const card = el('div', { className: 'acc' + (pOpen === i ? ' open' : '') + (baseline ? ' warn' : '') });
+    const head = el('button', { type: 'button' });
+    head.append(el('b', {}, s.title), el('span', {}, baseline ? t('pBaseline') : s.body.replace(/\s+/g, ' ').slice(0, 40)));
+    head.onclick = () => { pOpen = pOpen === i ? -1 : i; renderPersona(); };
+    card.append(head);
+    const talk = /说话|talk/i.test(s.title);
+    if (talk) {
+      const row = el('div', { className: 'srow' }); row.append(el('span', { style: 'width:auto' }, t('emoji')));
+      const seg = el('div', { className: 'seg' });
+      [['few', 'eFew'], ['normal', 'eNormal'], ['many', 'eMany']].forEach(([lv, key]) => {
+        const b = el('button', { type: 'button', className: P.emoji === lv ? 'on' : '' }, t(key));
+        b.onclick = () => { P.emoji = lv; markDirty(); renderPersona(); };
+        seg.append(b);
+      });
+      row.append(seg); card.append(row);
+      if (P.emoji === 'custom') card.append(el('span', { className: 'hint' }, t('eCustom')));
+    }
+    if (pOpen === i) {
+      const ta = el('textarea', { value: s.body, ariaLabel: s.title });
+      ta.oninput = () => { s.body = ta.value; markDirty(); };
+      card.append(ta);
+    }
+    box.append(card);
+  });
+  const chat = $('pChat'); chat.innerHTML = '';
+  P.examples.forEach((ex, i) => {
+    const row = el('div', { className: 'bub ' + (ex.role === 'user' ? 'user' : 'self') });
+    const inp = el('input', { value: ex.text, ariaLabel: ex.role });
+    const fit = () => { let w = 28; for (const ch of inp.value) w += /[\u2e80-\uffff]/.test(ch) ? 13.5 : 7.5; inp.style.width = Math.max(70, Math.min(255, w)) + 'px'; };
+    fit();
+    inp.oninput = () => { ex.text = inp.value; markDirty(); fit(); };
+    const x = el('button', { className: 'x', type: 'button', title: '×', ariaLabel: 'remove' }, '×');
+    x.onclick = () => { P.examples.splice(i, 1); markDirty(); renderPersona(); };
+    row.append(inp, x); chat.append(row);
+  });
+}
+function addExample(role) { P.examples.push({ role, text: '' }); markDirty(); renderPersona(); const c = $('pChat'); c.scrollTop = c.scrollHeight; c.querySelector('.bub:last-child input').focus(); }
+async function savePersona() {
+  P = await api().save_persona(P, $('pName').value, $('pSelf').value); pDirty = false;
+  $('pDirty').classList.add('hidden'); $('pName').value = P.name; $('pSelf').value = P.self_call; renderPersona(); refresh();
+}
+async function tryPersona() {
+  const msg = $('tryText').value.trim(); if (!msg) return;
+  const out = $('tryOut'); out.innerHTML = ''; out.append(el('span', { className: 'muted' }, t('trying')));
+  const r = await api().try_persona(JSON.parse(JSON.stringify(P)), msg);
+  out.innerHTML = '';
+  if (!r.ok) { out.append(el('span', { className: 'bad' }, t('tryFail') + r.error)); return; }
+  r.bubbles.forEach(b => out.append(el('span', { style: 'align-self:flex-end;background:#d6ebff;padding:6px 10px;border-radius:12px 12px 4px 12px;font-size:13px' }, b)));
+}
+
+/* ---------- settings page ---------- */
+const PRESETS = { calm: [3, 180, 'clingCalm'], normal: [8, 90, 'clingNormal'], clingy: [12, 60, 'clingClingy'] };
+let savedTimer = null;
+function flashSaved() {
+  const s = $('sSaved'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop');
+  [-10, 2, 12].forEach((dx, i) => { const d = document.createElement('span'); d.className = 'drop'; d.style.setProperty('--dx', dx + 'px'); d.style.animationDelay = (i * 0.05) + 's'; s.append(d); setTimeout(() => d.remove(), 800); });
+  s.style.opacity = 1; clearTimeout(savedTimer); savedTimer = setTimeout(() => { s.style.opacity = 0; }, 1500); }
+function getPath(obj, path) { return path.split('.').reduce((o, k) => o[k], obj); }
+function dur(m) { return m >= 60 ? (m % 60 ? (m / 60).toFixed(1) : m / 60) + t('hoursU') : m + t('minutesU'); }
+function renderSettings() {
+  const s = S.settings;
+  document.querySelectorAll('[data-set]').forEach(inp => {
+    if (document.activeElement === inp) return;
+    const v = getPath(s, inp.dataset.set);
+    if (inp.type === 'checkbox') inp.checked = v; else inp.value = v;
+  });
+  $('vBubbles').textContent = s.chat.max_bubbles;
+  const p = s.proactive;
+  const match = Object.entries(PRESETS).find(([, v]) => v[0] === p.daily_max && v[1] === p.min_gap_minutes);
+  const seg = $('cling'); seg.innerHTML = '';
+  [['calm', 'calm'], ['normal', 'normalLv'], ['clingy', 'clingy'], ['custom', 'custom']].forEach(([id, key]) => {
+    const on = match ? match[0] === id : id === 'custom';
+    const b = el('button', { type: 'button', className: on ? 'on' : '' }, t(key));
+    if (id !== 'custom') b.onclick = async () => { await api().set_clinginess(id); flashSaved(); refresh(); };
+    seg.append(b);
+  });
+  $('clingHint').textContent = t('clingText', { n: p.daily_max, gap: dur(p.min_gap_minutes), extra: match ? t(PRESETS[match[0]][2]) : '' });
+  const over = s.web.daily_searches > S.free_tier_daily;
+  $('freeWarn').classList.toggle('hidden', !over); $('freeWarn').textContent = t('freeWarn', { n: S.free_tier_daily });
+
+  const sh = S.share || {}, ex = s.explore || {}, lv = Math.min(sh.cold || 0, ex.share_cold_max || 3);
+  $('shareState').textContent = !ex.share_react ? t('reactOff') : (lv ? t('reactCold', { n: lv, x: 2 ** lv }) : t('reactOk')) + (ex.share_react && sh.pause_until ? ' ' + t('reactPause', { when: sh.pause_until }) : '');
+  $('shareReset').classList.toggle('hidden', !ex.share_react || (!lv && !sh.pause_until));
+  document.querySelectorAll('.row.react').forEach(r => r.classList.toggle('off', !ex.share_react));
+  renderPlat();
+}
+let models = [], editingKey = null;
+async function loadSettingsExtras() {
+  models = await api().get_models();
+  $('autostart').checked = await api().get_autostart();
+  renderKeys();
+  renderBackup(await api().backup_info());
+  renderStickers();
+}
+let stTimer = null;
+async function renderStickers() {
+  const s = await api().sticker_info();
+  $('stStatus').textContent = s.downloading ? t('stLoading', { done: s.done, total: s.total })
+    : s.done >= s.total ? t('stReady', { n: s.total }) : t('stMissing', { done: s.done, total: s.total });
+  $('stMoods').textContent = t('stMoods') + s.moods.map(m => m.name + '×' + m.n).join('  ');
+  $('stGet').classList.toggle('hidden', s.downloading || s.done >= s.total);
+  $('stCredit').textContent = t('stCredit', { name: s.name, credits: s.credits, license: s.license });
+  $('stRepo').dataset.url = s.repo;
+  clearTimeout(stTimer);
+  if (s.downloading && current === 'settings') stTimer = setTimeout(renderStickers, 1500);
+}
+function renderBackup(info) {
+  if (!info) return;
+  const last = info.items && info.items[0];
+  const when = sec => new Date(sec * 1000).toLocaleString(L === 'en' ? 'en-GB' : 'zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  $('bkLast').textContent = last ? t('bkLast', { when: when(last.mtime), n: info.count }) : t('bkNone');
+  $('bkFolderPath').textContent = info.folder || '';
+  $('bkFolderReset').classList.toggle('hidden', !S.settings.backup.folder);
+  $('bkErr').classList.toggle('hidden', info.ok !== false || !info.error);
+  $('bkErr').textContent = info.ok === false && info.error && info.error !== 'cancel' ? t('bkFail', { e: info.error }) : '';
+}
+async function askBackupFirst() {
+  if (confirm(t('bkFirst'))) { const r = await api().backup_now(); renderBackup(r); if (!r.ok) return false; }
+  return true;
+}
+function renderKeys() {
+  const rows = $('keyRows'); rows.innerHTML = '';
+  [['telegram', 'Telegram'], ['deepseek', 'DeepSeek'], ['tavily', 'Tavily']].forEach(([name, label]) => {
+    const row = el('div', { className: 'keyline' });
+    if (editingKey === name) {
+      const inp = el('input', { type: 'password', className: 'num', style: 'flex:1;width:auto', ariaLabel: label });
+      const ok = el('button', { className: 'small', type: 'button' }, t('ok'));
+      const no = el('button', { className: 'small', type: 'button' }, t('cancel'));
+      const st = el('span', { className: 'wait' });
+      ok.onclick = async () => { st.textContent = t('checking'); const r = await api().change_key(name, inp.value);
+        if (r.ok) { editingKey = null; renderKeys(); refresh(); } else { st.className = 'bad'; st.textContent = t('checkFail') + r.error; } };
+      no.onclick = () => { editingKey = null; renderKeys(); };
+      row.append(el('span', {}, label), inp, ok, no, st);
+    } else {
+      const has = S.keys[name];
+      const info = el('span', { style: 'flex:1' }, label + ' ');
+      info.append(el('span', { className: has ? 'ok' : 'wait' }, has ? '✓' + (name === 'telegram' && S.status.bot ? ' @' + S.status.bot : '') : t('notSet')));
+      row.append(info);
+      if (name === 'deepseek' && models.length) {
+        const sel = el('select', { className: 'num', style: 'width:auto', ariaLabel: t('model') });
+        models.forEach(m => sel.add(new Option(m, m)));
+        sel.value = S.settings.model || models[0];
+        sel.onchange = async () => { await api().set_model(sel.value); flashSaved(); refresh(); };
+        row.append(sel);
+      }
+      const b = el('button', { className: 'small', type: 'button' }, t('change'));
+      b.onclick = () => { editingKey = name; renderKeys(); };
+      row.append(b);
+    }
+    rows.append(row);
+  });
+}
+async function onSetting(e) {
+  const inp = e.target, value = inp.type === 'checkbox' ? inp.checked : inp.value;
+  const r = await api().set_setting(inp.dataset.set, value);
+  S.settings = r.settings; flashSaved(); inp.blur(); renderSettings();
+}
+
+/* ---------- memory page ---------- */
+let mTab = 'user', mKind = '', mTimer = null, mShowOld = false;
+const RECENT_DAYS = 7;
+const USER_KINDS = ['core', 'experience', 'person', 'promise', 'impression'];
+const SELF_KINDS = ['opinion', 'experience', 'interest', 'promise'];
+async function loadMemory() {
+  const ov = await api().memory_overview();
+  $('mOverview').textContent = t('mOverview', { u: ov.user, s: ov.self, b: ov.browse, last: ov.last ? ov.last.slice(5, 16).replace('T', ' ') : t('never') });
+  const tabs = $('mTabs'); tabs.innerHTML = '';
+  const ts = ov.tidy_stats || {};
+  $('mTidyInfo').textContent = ov.tidy_last ? t('mTidyLast', { when: ov.tidy_last.slice(5, 16).replace('T', ' '), b: ts.browse || 0, r: ts.reviews || 0, m: ts.merged || 0, a: (ts.archived || 0) + (ts.done || 0) }) : t('mTidyNever');
+  [['user', 'mUser'], ['self', 'mSelf'], ['browse', 'mBrowse'], ['summaries', 'mSum'], ['archived', 'mArchived']].forEach(([id, key]) => {
+    const b = el('button', { type: 'button', className: mTab === id ? 'on' : '', role: 'tab' }, t(key));
+    b.setAttribute('aria-selected', mTab === id);
+    b.onclick = () => { mTab = id; mKind = ''; mShowOld = false; loadMemory(); };
+    tabs.append(b);
+  });
+  // Fetch the whole tab once; the section chips filter it here, so their counts always match the list.
+  const all = await api().memory_list(mTab, '', $('mSearch').value);
+  const merged = m => !!(m.merged && m.merged.length);
+  let sections = [];
+  if (mTab === 'user' || mTab === 'self') {
+    const kinds = mTab === 'user' ? USER_KINDS : SELF_KINDS;
+    const extra = [...new Set(all.map(m => m.kind))].filter(k => !kinds.includes(k));
+    sections = kinds.concat(extra).map(k => [k, t('k_' + k), m => m.kind === k && !merged(m)])
+      .filter(([k, , f]) => mTab === 'user' || all.some(f));          // her tab: only kinds she has
+    sections.push(['merged', t('mMergedTab'), merged]);
+  } else if (mTab === 'browse') {
+    sections = [['raw', t('mRawTab'), m => !m.review], ['review', t('mReview'), m => !!m.review]];
+  }
+  if (!sections.some(([k]) => k === mKind)) mKind = '';
+  const chips = $('mKinds'); chips.innerHTML = ''; chips.classList.toggle('hidden', !sections.length);
+  [['', t('all'), () => true]].concat(sections).forEach(([k, label, f]) => {
+    const b = el('button', { type: 'button', className: mKind === k ? 'on' : '' }, label + (k ? ' ' + all.filter(f).length : ''));
+    b.onclick = () => { mKind = k; loadMemory(); };
+    chips.append(b);
+  });
+  const pick = sections.find(([k]) => k === mKind);
+  let items = pick ? all.filter(pick[2]) : all;
+  // Chat summaries and the archive grow every day: show the last week, older ones on request.
+  let older = 0;
+  if ((mTab === 'summaries' || mTab === 'archived') && !mShowOld && !$('mSearch').value) {
+    const cutoff = new Date(Date.now() - RECENT_DAYS * 864e5).toISOString().slice(0, 10);
+    const recent = items.filter(m => (m.day || m.date || '').slice(0, 10) >= cutoff);
+    older = items.length - recent.length; items = recent;
+  }
+  const list = $('mList'); list.innerHTML = '';
+  if (!items.length) list.append(el('div', { className: 'mem muted' }, older ? t('mOnlyOld') : t('mEmpty')));
+  items.forEach(m => list.append(memCard(m)));
+  if (older) {
+    const more = el('button', { type: 'button', className: 'small', style: 'align-self:center' }, t('mShowOld', { n: older }));
+    more.onclick = () => { mShowOld = true; loadMemory(); };
+    list.append(more);
+  }
+}
+let tidyTimer = null;
+function showTidy(st) {
+  const box = $('mTidyBox'), bar = $('mTidyBar'), txt = $('mTidyText'), btn = $('mTidy');
+  box.classList.remove('hidden', 'ok', 'err'); bar.classList.remove('indef');
+  if (st.state === 'queued') {
+    txt.textContent = t('tidyQueued'); bar.classList.add('indef');
+  } else if (st.state === 'running') {
+    const steps = st.steps || 0, n = st.step || 0;
+    txt.textContent = st.phase === 'backup' ? t('tidyBackup')
+      : st.phase === 'review' ? t('tidyReview', { day: (st.label || '').slice(5), n, total: steps })
+      : st.phase === 'week' ? t('tidyWeek', { day: (st.label || '').slice(5), n, total: steps })
+      : st.phase === 'keywords' ? t('tidyKeywords', { n, total: steps })
+      : st.phase === 'split' ? t('tidySplit', { n, total: steps })
+      : st.phase === 'promise' ? t('tidyPromise', { n, total: steps })
+      : st.phase === 'daymerge' ? t('tidyDayMerge', { day: (st.label || '').slice(5), n, total: steps })
+      : st.phase === 'profile' ? t('tidyProfile', { n, total: steps })
+      : t(st.label === 'self' ? 'tidyMergeSelf' : 'tidyMerge', { n, total: steps });
+    if (steps) bar.style.width = Math.min(96, Math.max(8, Math.round((n - 0.5) / steps * 100))) + '%'; else bar.classList.add('indef');
+  } else if (st.state === 'done') {
+    const r = st.result || {};
+    box.classList.add('ok'); bar.style.width = '100%';
+    txt.textContent = t('tidyDone', { r: r.reviews || 0, b: r.browse || 0, m: r.merged || 0, a: (r.archived || 0) + (r.done || 0) }) + (r.weeks ? t('tidyWeeksDone', { w: r.weeks }) : '') + (r.split ? t('tidySplitDone', { s: r.split }) : '') + (r.keywords ? t('tidyKwDone', { k: r.keywords }) : '') + (r.days ? t('tidyDaysDone', { d: r.days }) : '') + (r.profile ? t('tidyProfileDone', { p: r.profile }) : '');
+  } else if (st.state === 'nothing') {
+    box.classList.add('ok'); txt.textContent = t('tidyNothing');
+  } else if (st.state === 'failed') {
+    box.classList.add('err'); txt.textContent = t('tidyFailed');
+  }
+  const busy = st.state === 'queued' || st.state === 'running';
+  btn.disabled = busy; btn.textContent = busy ? t('mTidying') : t('mTidy');
+  return busy;
+}
+async function watchTidy() {
+  clearTimeout(tidyTimer);
+  const s = await api().get_state();
+  const st = s.status && s.status.tidy;
+  if (!st) { $('mTidyBox').classList.add('hidden'); $('mTidy').disabled = false; return; }
+  const busy = showTidy(st);
+  if (busy) { tidyTimer = setTimeout(watchTidy, 1000); return; }
+  loadMemory();
+  tidyTimer = setTimeout(() => { $('mTidyBox').classList.add('hidden'); }, 8000);
+}
+function archiveBtn(id) {
+  // Two clicks, so a stray click never puts a memory away.
+  const b = el('button', { type: 'button', className: 'small ghost marc' }, t('mArchiveBtn'));
+  let armed = false, timer = null;
+  b.onclick = async () => {
+    if (!armed) { armed = true; b.textContent = t('mArchiveSure'); b.classList.add('danger'); timer = setTimeout(() => { armed = false; b.textContent = t('mArchiveBtn'); b.classList.remove('danger'); }, 4000); return; }
+    clearTimeout(timer); b.disabled = true;
+    if (await api().memory_archive(id)) loadMemory(); else { b.disabled = false; armed = false; b.textContent = t('mArchiveBtn'); b.classList.remove('danger'); }
+  };
+  return b;
+}
+function memCard(m) {
+  const card = memCardBody(m);
+  if (mTab !== 'archived' && m.id != null) card.append(archiveBtn(mTab === 'summaries' ? 's' + m.id : m.id));
+  return card;
+}
+function memCardBody(m) {
+  const card = el('div', { className: 'mem' }), top = el('div', { className: 'top' });
+  if (mTab === 'summaries') {
+    if (m.week) top.append(el('span', { className: 'tag green' }, t('mWeekSum')));
+    top.append(el('span', { className: 'muted' }, m.week ? m.range : m.date)); card.append(top, el('span', { className: 'body' }, m.content)); return card;
+  }
+  if (mTab === 'archived') {
+    top.append(el('span', { className: 'tag guess' }, m.summary ? t('mSum') : m.browse ? t('mBrowse') : t('k_' + m.kind)));
+    top.append(el('span', { className: 'muted' }, t('mArchivedOn', { date: m.date })));
+    const back = el('button', { type: 'button', className: 'small', style: 'margin-left:auto' }, t('mRestore'));
+    back.onclick = async () => { if (await api().memory_restore(m.id)) loadMemory(); };
+    top.append(back); card.append(top, el('span', { className: 'body', style: 'color:#4a6380' }, m.content)); return card;
+  }
+  if (mTab === 'browse' && m.review) {
+    top.append(el('span', { className: 'tag green' }, t('mReview')), el('span', { className: 'muted' }, m.date));
+    card.append(top, el('span', { className: 'body' }, m.content)); return card;
+  }
+  if (mTab === 'browse') {
+    top.append(el('span', { className: 'muted' }, m.date + (m.topic ? ' · ' + t('topic') + m.topic : '')));
+    const tag = el('span', { className: 'tag ' + (m.shared ? 'green' : 'guess'), style: 'margin-left:auto' }, t(m.shared ? 'sharedTag' : 'notShared'));
+    top.append(tag); card.append(top);
+    if (m.title) card.append(el('b', { style: 'font-size:14px' }, m.title));
+    card.append(el('span', { className: 'body', style: 'font-size:13px;color:#2a4560' }, m.content));
+    if (m.url) { const a = el('a', {}, m.url.replace(/^https?:\/\//, '').split('/')[0]); a.onclick = () => api().open_url(m.url); card.append(a); }
+    return card;
+  }
+  top.append(el('span', { className: 'tag' + (m.kind === 'impression' ? ' guess' : '') }, t('k_' + m.kind)));
+  top.append(el('span', { className: 'muted' }, m.date));
+  const dots = el('span', { className: 'dots', ariaLabel: String(m.importance) }, '●'.repeat(m.importance));
+  dots.append(el('span', { style: 'color:#d3dfeb' }, '●'.repeat(5 - m.importance)));
+  top.append(dots); card.append(top, el('span', { className: 'body' }, m.content));
+  if (m.kind === 'impression') card.append(el('span', { className: 'hint', style: 'color:#8a4b00' }, t('guessNote')));
+  if (m.merged && m.merged.length) {
+    const line = el('span', { className: 'hint' }, t('mergedFrom', { n: m.merged.length }) + ' · ');
+    const a = el('a', {}, t('showOld')); const box = el('div', { className: 'hidden', style: 'display:flex;flex-direction:column;gap:4px' });
+    m.merged.forEach(h => box.append(el('div', { className: 'old' }, h.date + '  ' + h.content)));
+    a.onclick = () => { box.classList.toggle('hidden'); a.textContent = t(box.classList.contains('hidden') ? 'showOld' : 'hideOld'); };
+    line.append(a); card.append(line, box);
+  }
+  if (m.history && m.history.length) {
+    const line = el('span', { className: 'hint' }, t('corrected', { n: m.history.length }) + ' · ');
+    const a = el('a', {}, t('showOld')); const box = el('div', { className: 'hidden', style: 'display:flex;flex-direction:column;gap:4px' });
+    m.history.forEach(h => box.append(el('div', { className: 'old' }, h.date + '  ' + h.content)));
+    a.onclick = () => { box.classList.toggle('hidden'); a.textContent = t(box.classList.contains('hidden') ? 'showOld' : 'hideOld'); };
+    line.append(a); card.append(line, box);
+  }
+  return card;
+}
+
+const $ = id => document.getElementById(id);
+const api = () => window.pywebview.api;
+const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (v && k in v) ? v[k] : '');
+const t = (k, v) => fmt((T[L] || T.zh)[k] || k, v);
+
+function paint() {
+  document.documentElement.lang = L === 'zh' ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll('[data-tp]').forEach(e => { e.placeholder = t(e.dataset.tp); });
+  document.querySelectorAll('[data-ui]').forEach(b => b.classList.toggle('on', b.dataset.ui === L));
+}
+
+function showWizardStep(n) {
+  if (step === 4 && n === 3) api().stop();   // keys may change: restart with the new ones
+  step = n;
+  [1, 2, 3, 4].forEach(i => $('w' + i).classList.toggle('hidden', i !== n));
+  document.querySelectorAll('#steps li').forEach(li => {
+    const i = +li.dataset.step;
+    li.className = i < n ? 'done' : (i === n ? 'now' : '');
+    li.querySelector('.num').textContent = i < n ? '✓' : i;
+  });
+  if (n === 2) renderPlat();
+  if (n === 3) prepareKeys();
+  if (n === 4) { beginBind(); pollQQ(); }
+}
+
+function setKeyStatus(name, cls, text) { const el = $('st-' + name); el.className = cls; el.textContent = text; }
+
+function prepareKeys() {
+  ['telegram', 'deepseek', 'tavily'].forEach(n => {
+    if (S.keys[n] && !$('k-' + n).value) { checked[n] = true; setKeyStatus(n, 'ok', '✓ ' + t('saved')); }
+  });
+  if (!S.keys.tavily && !$('k-tavily').value) setKeyStatus('tavily', 'wait', '');
+  $('k-tavily').placeholder = t('notFilled');
+  $('persistRow').classList.toggle('hidden', !S.can_save_keys);
+  if (!$('model').options.length && S.settings.model) $('model').add(new Option(S.settings.model, S.settings.model));
+  updateKeysNext();
+}
+
+function updateKeysNext() { $('w3next').disabled = !((checked.telegram || onQQ()) && checked.deepseek); }
+
+async function checkKey(name) {
+  const value = $('k-' + name).value.trim();
+  if (!value) { if (name !== 'tavily') checked[name] = !!S.keys[name]; updateKeysNext(); return; }
+  checked[name] = false; updateKeysNext();
+  setKeyStatus(name, 'wait', t('checking'));
+  const r = await api().check_key(name, value);
+  if (r.ok) {
+    checked[name] = true;
+    setKeyStatus(name, 'ok', '✓ ' + (r.bot ? '@' + r.bot : t('verified')));
+    if (r.models) {
+      const sel = $('model'); sel.innerHTML = '';
+      r.models.forEach(m => sel.add(new Option(m, m)));
+      const want = S.settings.model && r.models.includes(S.settings.model) ? S.settings.model
+        : (r.models.includes('deepseek-flash') ? 'deepseek-flash' : r.models[0]);
+      sel.value = want;
+    }
+  } else {
+    setKeyStatus(name, 'bad', t('checkFail') + r.error);
+  }
+  updateKeysNext();
+}
+
+async function beginBind() {
+  $('bindOk').classList.add('hidden'); $('bindErr').classList.add('hidden');
+  $('bindWait').classList.remove('hidden'); $('w4done').disabled = true;
+  $('bindWaitText').textContent = t('wakingUp');
+  await api().start();
+}
+
+function renderBind() {
+  const st = S.status, qq = onQQ();
+  ['bindBox', 'bindWait', 'bindOk', 'oneTime'].forEach(id => $(id).classList.toggle('hidden', qq));
+  $('qqWiz').classList.toggle('hidden', !qq);
+  if (qq) {
+    $('bindIntro').textContent = t('bindIntroQQ');
+    if (st.error) { $('bindErr').textContent = st.error; $('bindErr').classList.remove('hidden'); }
+    $('w4done').disabled = !(lastQQ.contact && lastQQ.chat);
+    return;
+  }
+  $('bindIntro').textContent = t('bindIntro', { bot: st.bot || '…' });
+  if (st.error) { $('bindErr').textContent = st.error; $('bindErr').classList.remove('hidden'); }
+  if (S.bound) {
+    $('bindBox').classList.add('hidden'); $('bindWait').classList.add('hidden');
+    $('bindOk').classList.remove('hidden'); $('w4done').disabled = false;
+  } else {
+    $('bindBox').classList.remove('hidden');
+    $('bindCode').textContent = st.bind_code ? '/bind ' + st.bind_code : '…';
+    $('bindWaitText').textContent = st.running ? t('waiting') : t('wakingUp');
+  }
+}
+
+function uptime(iso) {
+  if (!iso) return '';
+  const mins = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+  return mins >= 60 ? t('hours', { h: Math.floor(mins / 60), m: mins % 60 }) : t('minutes', { m: mins });
+}
+
+function whenText(iso) {
+  const d = new Date(iso);
+  if (L === 'zh') return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return d.toLocaleString('en', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+function friendly(line) {
+  if (line.startsWith('Paused from Telegram')) return t('fPaused');
+  if (line.startsWith('Resumed from Telegram')) return t('fResumed');
+  let m;
+  if (line === 'Reply completed.') return t('fReply');
+  if (line.includes('(shared something she read)')) return t('fShared');
+  if ((m = line.match(/^Proactive: sent (\d+)/))) return t('fProactive', { n: m[1] });
+  if (line.startsWith('Proactive: woke up')) return t('fQuiet');
+  if ((m = line.match(/^Explore: read (\d+) page\(s\), remembered (\d+)/))) return t('fExplore', { a: m[1], b: m[2] });
+  if (line.startsWith('Explore: woke up')) return t('fNoExplore');
+  if ((m = line.match(/^Memory consolidated: add (\d+)/))) return t('fMemory', { n: m[1] });
+  if (line === 'Web: web_search') return t('fSearch');
+  if (line === 'Web: read_page') return t('fRead');
+  if (line.startsWith('Bound to')) return t('fBound');
+  if (line.startsWith('Running.')) return t('fStarted');
+  if (line === 'Stopped.') return t('fStopped');
+  if (/failed|Error/.test(line)) return t('fError');
+  return null;
+}
+
+// ---------- motion helpers ----------
+let lastPro = null;
+const calm = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function roll(el, value, dec, pre, post) {
+  // Numbers count up from where they were (from 0 the first time).
+  const from = el._v === undefined ? 0 : el._v;
+  const show = v => { el.innerHTML = pre + v.toFixed(dec) + post; };
+  el._v = value;
+  cancelAnimationFrame(el._raf);
+  if (from === value || calm()) { show(value); return; }
+  const start = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - start) / 900), e = 1 - Math.pow(1 - k, 3);
+    show(from + (value - from) * e);
+    if (k < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
+function hop() {
+  const fw = $('fishWrap'), tile = $('proTile');
+  fw.className = 'avatar hop'; tile.classList.remove('flash'); void tile.offsetWidth; tile.classList.add('flash');
+  setTimeout(() => { fw.className = 'avatar ' + (fw.dataset.mood || 'awake'); }, 900);
+}
+function ripple(btn, e) {
+  const r = btn.getBoundingClientRect(), s = document.createElement('span');
+  s.className = 'rip';
+  s.style.left = ((e && e.clientX ? e.clientX - r.left : r.width / 2)) + 'px';
+  s.style.top = ((e && e.clientY ? e.clientY - r.top : r.height / 2)) + 'px';
+  btn.append(s); setTimeout(() => s.remove(), 650);
+}
+function bubbles() {
+  const box = $('bgBubbles');
+  [[8, 10, 22, 0], [22, 6, 30, 7], [37, 14, 26, 3], [55, 8, 34, 12], [68, 12, 28, 5], [82, 7, 24, 16], [93, 10, 32, 9]].forEach(([l, sz, d, dl]) => {
+    const b = document.createElement('span');
+    b.style.cssText = 'left:' + l + '%;width:' + sz + 'px;height:' + sz + 'px;animation-duration:' + d + 's;animation-delay:-' + dl + 's';
+    box.append(b);
+  });
+}
+function party(text) {
+  if (calm()) return;
+  const box = document.createElement('div'); box.id = 'party'; box.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement('span'), sz = 10 + (i * 7) % 22;
+    b.className = 'b';
+    b.style.cssText = 'left:' + ((i * 37) % 96 + 2) + '%;width:' + sz + 'px;height:' + sz + 'px;animation-delay:' + ((i * 0.13) % 0.9).toFixed(2) + 's';
+    box.append(b);
+  }
+  const m = document.createElement('div'); m.className = 'msg'; m.textContent = text; box.append(m);
+  document.body.append(box); setTimeout(() => box.remove(), 3000);
+}
+document.addEventListener('visibilitychange', () => document.body.classList.toggle('idle', document.hidden));
+
+function renderHome() {
+  const s = S.settings, st = S.status, today = S.today;
+  $('brandName').textContent = S.name;
+  const busy = (st.starting && !st.running) || (st.stopping && st.running);
+  const fw = $('fishWrap'), mood = !st.running ? 'sleep' : (st.activity === 'explore' ? 'browse' : 'awake');
+  if (!fw.classList.contains('hop')) fw.className = 'avatar ' + mood;
+  fw.dataset.mood = mood;
+  if (lastPro !== null && today.proactive > lastPro) hop();
+  lastPro = today.proactive;
+  $('dot').style.background = busy ? '#e0a21f' : (st.running ? '#1f9d6b' : '#9aa9b8');
+  $('statusText').textContent = busy ? t(st.stopping ? 'sleeping' : 'waking') : t(st.running ? 'awake' : 'asleep', { self: S.self_call });
+  $('busyBtn').textContent = t(st.stopping ? 'sleeping' : 'waking');
+  $('statusSub').textContent = !st.running ? t('subStopped') : st.bot ? t('sub', { bot: st.bot, model: st.model, up: uptime(st.started_at) })
+    : t('subQQ', { contact: st.qq_name || '…', model: st.model, up: uptime(st.started_at) });
+  $('stopBtn').classList.toggle('hidden', !st.running || busy);
+  $('startBtn').classList.toggle('hidden', st.running || busy);
+  $('busyBtn').classList.toggle('hidden', !busy);
+  $('homeErr').classList.toggle('hidden', !st.error || st.error === 'no_balance');
+  $('homeErr').textContent = st.error === 'conflict' ? t('eConflict') : (st.error || '');
+
+  const web = S.keys.tavily && s.web.enabled;
+  const pz = S.pause || {}, b = S.balance;
+  $('pauseBanner').classList.toggle('hidden', !pz.active);
+  if (pz.active) $('pauseText').textContent = pz.until === 'forever' ? t('pausedForever') : t('pausedUntil', { until: whenText(pz.until) });
+  const noMoney = st.error === 'no_balance';
+  $('lowBanner').classList.toggle('hidden', !(noMoney || (b && b.low)));
+  $('lowText').textContent = noMoney ? t('noBalance') : (b ? t('lowBalance', { total: b.total.toFixed(2), warn: s.deepseek.warn_below }) : '');
+  $('balTile').classList.toggle('low', !!(b && b.low));
+  if (b) roll($('vBalance'), b.total, 2, '<small>¥</small>', ''); else { $('vBalance').innerHTML = '<small>—</small>'; $('vBalance')._v = undefined; }
+  $('vSpent').textContent = b ? t('spentToday', { n: b.spent_today.toFixed(2) }) : t('balanceUnknown');
+  roll($('vChats'), today.chats, 0, '', '<small>' + t('unitChats') + '</small>');
+  roll($('vProactive'), today.proactive, 0, '', '<small> / ' + s.proactive.daily_max + t('unitTimes') + '</small>');
+  roll($('vExplore'), web ? today.explores : 0, 0, '', '<small>' + t('unitRounds') + '</small>');
+  $('vSearchWrap').classList.toggle('hidden', !web); $('vNoWeb').classList.toggle('hidden', web);
+  roll($('vSearch'), today.searches, 0, '', '<small> / ' + s.web.daily_searches + '</small>');
+  $('vBar').style.width = (s.web.daily_searches ? Math.min(100, Math.round(today.searches / s.web.daily_searches * 100)) : 0) + '%';
+
+  const pro = $('proToggle'), exp = $('expToggle');
+  if (document.activeElement !== pro) pro.checked = s.proactive.enabled && s.proactive.daily_max > 0;
+  pro.disabled = s.proactive.daily_max <= 0;
+  $('proHint').textContent = pz.active ? t('pausedHint') : (s.proactive.daily_max <= 0 ? t('proZero') : (s.proactive.enabled ? t('proOn', { n: s.proactive.daily_max }) : t('proOff')));
+  if (document.activeElement !== exp) exp.checked = web && s.explore.enabled;
+  exp.disabled = !web;
+  $('expHint').textContent = !web ? t('expNoKey') : (pz.active ? t('pausedHint') : (s.explore.enabled ? t('expOn') : t('expOff')));
+
+  const rows = S.logs.map(l => ({ t: l.t, text: friendly(l.line) })).filter(r => r.text).slice(-6).reverse();
+  $('feed').innerHTML = '';
+  if (!rows.length) { const d = document.createElement('div'); d.className = 'row'; d.textContent = t('nothing'); $('feed').append(d); }
+  rows.forEach(r => {
+    const d = document.createElement('div'); d.className = 'row';
+    const a = document.createElement('span'); a.textContent = r.t;
+    const b = document.createElement('span'); b.textContent = r.text;
+    d.append(a, b); $('feed').append(d);
+  });
+  $('rawLogs').textContent = S.logs.map(l => l.t + '  ' + l.line).join('\n');
+}
+
+async function refresh() {
+  S = await api().get_state();
+  L = (!S.settings.setup_done && step === 1) ? picked : S.ui_language;
+  paint();
+  const inWizard = !S.settings.setup_done;
+  $('wizard').classList.toggle('hidden', !inWizard);
+  $('home').classList.toggle('hidden', inWizard);
+  if (inWizard) { if (step === 4) renderBind(); } else {
+    renderHome();
+    if (current === 'settings') { renderSettings(); if (!editingKey) renderKeys(); }
+  }
+}
+
+function wire() {
+  document.querySelectorAll('input[name=lang]').forEach(r => r.addEventListener('change', () => {
+    picked = r.value; L = picked; paint();
+    $('pick-zh').classList.toggle('on', picked === 'zh'); $('pick-en').classList.toggle('on', picked === 'en');
+  }));
+  $('w1next').onclick = async () => { await api().set_language(picked); await refresh(); showWizardStep(2); };
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => showWizardStep(+b.dataset.go));
+  ['telegram', 'deepseek', 'tavily'].forEach(n => $('k-' + n).addEventListener('change', () => checkKey(n)));
+  $('w3next').onclick = async () => { await api().save_keys($('persist').checked, $('model').value); showWizardStep(4); };
+  $('w4done').onclick = async () => { await api().finish_setup(); party(t('partyDone', { name: S.name })); await refresh(); };
+  $('copyBind').onclick = () => copy($('bindCode').textContent, $('copyBind'));
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy, b));
+  document.querySelectorAll('[data-href]').forEach(a => a.onclick = e => { e.preventDefault(); api().open_url(a.dataset.href); });
+  $('stopBtn').onclick = async e => { ripple(e.currentTarget, e); await api().stop(); refresh(); };
+  $('resumeBtn').onclick = async () => { await api().resume(); refresh(); };
+  $('topUp').onclick = () => api().open_url('https://platform.deepseek.com/top_up');
+  $('startBtn').onclick = async e => { ripple(e.currentTarget, e); await api().start(); refresh(); };
+  $('proToggle').onchange = async e => { await api().set_toggle('proactive', e.target.checked); e.target.blur(); refresh(); };
+  $('expToggle').onchange = async e => { await api().set_toggle('explore', e.target.checked); e.target.blur(); refresh(); };
+  document.querySelectorAll('[data-ui]').forEach(b => b.onclick = async () => { await api().set_ui_language(b.dataset.ui); refresh(); });
+  document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => page(b.dataset.page));
+  $('toLogs').onclick = () => page('logs');
+  $('openFolder').onclick = () => api().open_data_folder();
+  $('addUser').onclick = () => addExample('user');
+  $('addSelf').onclick = () => addExample('self');
+  $('pName').oninput = markDirty; $('pSelf').oninput = markDirty;
+  $('pSave').onclick = savePersona;
+  $('tryBtn').onclick = tryPersona;
+  $('tryText').onkeydown = e => { if (e.key === 'Enter') tryPersona(); };
+  $('pReset').onclick = async () => { if (confirm(t('pResetConfirm'))) { P = await api().reset_persona(); pDirty = false; $('pDirty').classList.add('hidden'); $('pName').value = P.name; $('pSelf').value = P.self_call; renderPersona(); refresh(); } };
+  $('pExport').onclick = () => api().export_persona();
+  $('pImport').onclick = async () => {
+    const r = await api().import_persona();
+    if (r.ok) { P = r.persona; pDirty = false; $('pDirty').classList.add('hidden'); $('pName').value = P.name; $('pSelf').value = P.self_call; renderPersona(); refresh(); alert(t('imported') + (r.other_language ? '\n' + t('importOther') : '')); }
+    else if (r.error !== 'cancel') alert(t('importFail') + r.error);
+  };
+  document.querySelectorAll('[data-set]').forEach(inp => inp.addEventListener('change', onSetting));
+  $('autostart').onchange = async e => { e.target.checked = await api().set_autostart(e.target.checked); flashSaved(); };
+  document.querySelectorAll('[data-stab]').forEach(b => b.onclick = () => stab(b.dataset.stab));
+  try { const k = localStorage.getItem('dfy_stab'); if (k && document.querySelector('[data-pane=' + k + ']')) sTab = k; } catch (e) {}
+  stab(sTab);
+  $('shareReset').onclick = async () => { if (await api().share_reset()) { S = await api().get_state(); renderSettings(); } };
+  document.querySelectorAll('[data-plat]').forEach(b => b.onclick = () => choosePlat(b.dataset.plat));
+  mountQQ($('qqSet')); mountQQ($('qqWiz'));
+  setInterval(pollQQ, 4000);
+  $('sFolder').onclick = () => api().open_data_folder();
+  $('bkNow').onclick = async e => { const b = e.currentTarget; b.disabled = true; const r = await api().backup_now(); b.disabled = false; renderBackup(r); if (r.ok) flashSaved(); };
+  $('bkOpen').onclick = () => api().open_backup_folder();
+  $('mTidy').onclick = async () => {
+    const r = await api().tidy_now();
+    if (!r.ok) { alert(t('mTidyAsleep')); return; }
+    watchTidy();
+  };
+  $('stGet').onclick = async () => { await api().sticker_download(); setTimeout(renderStickers, 300); };
+  $('stOpen').onclick = () => api().open_sticker_folder();
+  $('stRepo').onclick = e => { e.preventDefault(); api().open_url(e.currentTarget.dataset.url); };
+  $('stOn').addEventListener('change', () => { if ($('stOn').checked) { api().sticker_download(); setTimeout(renderStickers, 300); } });
+  $('bkFolder').onclick = async () => { const r = await api().choose_backup_folder(); if (r.error !== 'cancel') { await refresh(); renderBackup(r); flashSaved(); } };
+  $('bkFolderReset').onclick = async () => { const r = await api().reset_backup_folder(); await refresh(); renderBackup(r); flashSaved(); };
+  $('bkRestore').onclick = async () => {
+    const pick = await api().restore_backup();
+    if (!pick.ok) { if (pick.error !== 'cancel') alert(t('bkBad', { e: (T[L] || T.zh)['bkErr_' + pick.error] || pick.error })); return; }
+    const when = pick.created_at ? pick.created_at.slice(0, 16).replace('T', ' ') : '?';
+    if (!confirm(t('bkRestoreConfirm', { when }))) return;
+    const r = await api().confirm_restore(pick.path);
+    if (!r.ok) { alert(t('bkBad', { e: r.error })); return; }
+    alert(t('bkRestored')); location.reload();
+  };
+  $('sDelKeys').onclick = async () => { if (!(await askBackupFirst())) return; if (confirm(t('sDelConfirm'))) { await api().delete_keys(); await refresh(); location.reload(); } };
+  $('sReset').onclick = async () => { if (!(await askBackupFirst())) return; if (confirm(t('sResetConfirm'))) { await api().reset_settings(); flashSaved(); refresh(); } };
+  $('mSearch').oninput = () => { clearTimeout(mTimer); mTimer = setTimeout(loadMemory, 300); };
+}
+
+// ---------- where she lives: Telegram or QQ ----------
+const onQQ = () => !!(S && S.settings.qq && S.settings.qq.enabled);
+async function choosePlat(p) {
+  if ((p === 'qq') === onQQ()) return;
+  const r = await api().set_setting('qq.enabled', p === 'qq');
+  if (!r || !r.settings) return;
+  S = await api().get_state();
+  renderPlat(); if (step === 3) prepareKeys();
+  pollQQ();
+}
+function renderPlat() {
+  if (!S) return;
+  const qq = onQQ();
+  document.querySelectorAll('[data-plat]').forEach(b => b.classList.toggle('on', (b.dataset.plat === 'qq') === qq));
+  $('platTg').classList.toggle('hidden', qq); $('platQq').classList.toggle('hidden', !qq);
+  $('w2tg').classList.toggle('hidden', qq); $('w2qq').classList.toggle('hidden', !qq);
+  $('w2next').textContent = t(qq ? 'next' : 'gotToken');
+  $('tgKeyCard').classList.toggle('hidden', qq);
+  const st = S.status || {};
+  $('tgState').textContent = !S.keys.telegram ? t('tgNoToken') : st.running && st.bot ? t('tgOk', { bot: st.bot }) : t('tgAsleep');
+}
+function mountQQ(host) {
+  host.append($('qqTpl').content.cloneNode(true));
+  host.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  host.querySelector('.q-open').onclick = async e => { e.currentTarget.disabled = true; qqOpening = Date.now(); await api().qq_launch(); pollQQ(); };
+  host.querySelector('.q-get').onclick = () => api().open_url('https://im.qq.com/pcqq');
+  host.querySelector('.q-reopen').onclick = async e => { const b = e.currentTarget; b.disabled = true; try { await api().qq_reopen(); } finally { b.disabled = false; } pollQQ(); };
+  host.querySelector('.q-unbind').onclick = async () => { await api().qq_unbind(); pollQQ(); };
+}
+let lastQQ = {}, qqBusy = false, qqOpening = 0, qqAutoOpened = false, qqPicking = '', qqPickFailed = false;
+async function pollQQ() {
+  if (!S || !onQQ() || qqBusy) return;
+  const inSet = !$('page-settings').classList.contains('hidden') && sTab === 'qq';
+  const inWiz = !$('wizard').classList.contains('hidden') && step === 4;
+  if (!inSet && !inWiz) return;
+  qqBusy = true;
+  try { lastQQ = (await api().qq_state()) || {}; } finally { qqBusy = false; }
+  if (lastQQ.installed && !lastQQ.running && !qqAutoOpened && !lastQQ.error) {   // open QQ by itself, once
+    qqAutoOpened = true; qqOpening = Date.now(); api().qq_launch();
+  }
+  [$('qqSet'), $('qqWiz')].forEach(h => renderQQ(h, lastQQ));
+  if (inWiz) renderBind();
+}
+async function pickQQ(name) {
+  qqPicking = name; qqPickFailed = false;
+  [$('qqSet'), $('qqWiz')].forEach(h => renderQQ(h, lastQQ));
+  let r = null;
+  try { r = await api().qq_bind(name); } catch (e) { r = { ok: false, error: String(e) }; } finally { qqPicking = ''; }
+  qqPickFailed = !(r && r.ok) ? (r && r.error) || true : false;
+  S = await api().get_state();
+  pollQQ();
+}
+function renderQQ(h, q) {
+  const $q = c => h.querySelector(c);
+  if (!$q('.q-run')) return;
+  const set = (c, text, cls) => { $q(c).textContent = text; $q(c).className = 'rs ' + c.slice(1) + ' ' + (cls || ''); };
+  // 1. QQ itself
+  const opening = !q.running && Date.now() - qqOpening < 30000;
+  if (q.error) set('.q-run', t('qqNoUia', { e: q.error }), 'badc');
+  else if (q.running) set('.q-run', t('qqRunning'), 'okc');
+  else if (!q.installed) set('.q-run', t('qqNotInstalled'), '');
+  else set('.q-run', t(opening ? 'qqOpening' : 'qqLoginAfter'), '');
+  $q('.q-open').classList.toggle('hidden', !!(q.error || q.running || !q.installed));
+  $q('.q-open').disabled = opening;
+  $q('.q-get').classList.toggle('hidden', !!(q.error || q.installed));
+  // 2. logged in as her
+  if (!q.running) set('.q-login', t('qqLoginAfter'), '');
+  else if (q.logged_in) set('.q-login', q.nick ? t('qqOnline', { nick: q.nick }) : t('qqOnlineAnon'), 'okc');
+  else set('.q-login', t('qqScan'), '');
+  // 3. who the player is
+  const list = $q('.q-list');
+  list.innerHTML = '';
+  const bound = !!q.contact;
+  $q('.q-reopen').classList.toggle('hidden', !(bound && q.logged_in && !q.chat));
+  $q('.q-unbind').classList.toggle('hidden', !bound);
+  if (bound) {
+    let cls = 'okc', more;
+    if (!q.running) { more = t('qqLoginAfter'); cls = 'badc'; }
+    else if (!q.logged_in) { more = t('qqScan'); cls = 'badc'; }
+    else if (q.chat) more = q.awake ? t('qqChatOk') : t('qqChatAsleep');
+    else { more = t('qqChatMissing', { contact: q.contact }); cls = 'badc'; }
+    set('.q-pick', t('qqLinked', { contact: q.contact }) + (more ? (L === 'zh' ? '。' : '. ') + more : ''), cls);
+    return;
+  }
+  if (!q.logged_in) { set('.q-pick', t('qqPickAfter'), ''); return; }
+  if (qqPicking) { set('.q-pick', t('qqPicking'), ''); return; }
+  const sessions = (q.sessions || []).slice(0, 6);
+  set('.q-pick', qqPickFailed ? t('qqPickFail') + (qqPickFailed !== true ? '（' + qqPickFailed + '）' : '') : t('qqPick') + (sessions.some(x => x.unread) ? '' : ' ' + t('qqPickEmpty')), qqPickFailed ? 'badc' : '');
+  sessions.forEach(x => {
+    const row = document.createElement('div');
+    row.className = 'q-who' + (x.unread ? ' new' : '');
+    const b = document.createElement('b'); b.textContent = x.name; row.append(b);
+    if (x.unread) { const em = document.createElement('em'); em.textContent = t('unread'); row.append(em); }
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'small' + (x.unread ? ' primary' : '');
+    btn.textContent = t('qqThisIsMe'); btn.onclick = () => pickQQ(x.name); row.append(btn);
+    list.append(row);
+  });
+}
+let sTab = 'pro';
+function stab(name) {
+  sTab = name;
+  try { localStorage.setItem('dfy_stab', name); } catch (e) {}
+  document.querySelectorAll('[data-stab]').forEach(b => b.classList.toggle('on', b.dataset.stab === name));
+  document.querySelectorAll('[data-pane]').forEach(p => {
+    const on = p.dataset.pane === name;
+    p.classList.toggle('hidden', !on);
+    if (on) { p.classList.remove('page-in'); void p.offsetWidth; p.classList.add('page-in'); }
+  });
+  if (name === 'qq') pollQQ();
+}
+let current = 'main';
+function page(name) {
+  if (current === 'persona' && name !== 'persona' && pDirty && !confirm(t('pLeave'))) return;
+  current = name;
+  ['main', 'persona', 'settings', 'memory', 'logs'].forEach(p => $('page-' + p).classList.toggle('hidden', p !== name));
+  const pg = $('page-' + name); pg.classList.remove('page-in'); void pg.offsetWidth; pg.classList.add('page-in');
+  if (name === 'main') { ['vChats', 'vProactive', 'vExplore', 'vSearch', 'vBalance'].forEach(id => { $(id)._v = undefined; }); if (S) renderHome(); }
+  document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('on', b.dataset.page === name));
+  if (name === 'persona') loadPersona();
+  if (name === 'settings') { renderSettings(); loadSettingsExtras(); }
+  if (name === 'memory') {
+    loadMemory();
+    // Coming back while a tidy is still going: pick the progress bar up again.
+    api().get_state().then(s => { const st = s.status && s.status.tidy; if (st && (st.state === 'queued' || st.state === 'running')) watchTidy(); });
+  }
+}
+
+function copy(text, btn) {
+  const done = () => { const old = btn.textContent; btn.textContent = t('copied'); setTimeout(() => { btn.textContent = old; }, 1500); };
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select();
+    try { document.execCommand('copy'); done(); } finally { ta.remove(); }
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+}
+
+window.addEventListener('pywebviewready', async () => {
+  wire();
+  bubbles();
+  await refresh();
+  picked = S.settings.language;
+  document.querySelector('input[name=lang][value=' + picked + ']').checked = true;
+  $('pick-' + picked).classList.add('on');
+  if (!S.settings.setup_done) showWizardStep(1);
+  timer = setInterval(refresh, 2000);
+});
+</script>
+<template id="qqTpl">
+  <div class="qqp">
+    <div class="row"><div class="rt"><span class="rl"><b class="qn">1</b><span data-t="qqS1"></span></span><span class="rs q-run"></span></div><div class="rc btns"><button class="small primary q-open hidden" type="button" data-t="qqOpen"></button><button class="small primary q-get hidden" type="button" data-t="qqGet"></button></div></div>
+    <div class="row"><div class="rt"><span class="rl"><b class="qn">2</b><span data-t="qqS2"></span></span><span class="rs q-login"></span></div></div>
+    <div class="row"><div class="rt"><span class="rl"><b class="qn">3</b><span data-t="qqS3"></span></span><span class="rs q-pick"></span><div class="q-list"></div></div><div class="rc btns"><button class="small q-reopen hidden" type="button" data-t="qqReopen"></button><button class="small q-unbind hidden" type="button" data-t="qqUnbind"></button></div></div>
+    <p class="gf" data-t="qqWarn"></p>
+  </div>
+</template>
+</body>
+</html>

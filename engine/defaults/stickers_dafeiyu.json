@@ -1,0 +1,91 @@
+{
+  "name": "大肥鱼日常表情包",
+  "repo": "https://github.com/diwer/ai-biaoqingbao",
+  "commit": "f8419bba91dbb5e40a6dcb9416ffa7d25f15243c",
+  "path": "stickers/512/{id}.gif",
+  "count": 100,
+  "license": "CC BY-NC-SA 4.0 (non-commercial fan work)",
+  "credits": {
+    "zh": "基础鲸鱼娘角色：上善无形；DeepSeek 女仆二次设计：ZipZipPipe；表情改绘、配字与 GIF：ming",
+    "en": "Base whale-girl character: 上善无形; DeepSeek maid redesign: ZipZipPipe; stickers, captions and GIFs: ming"
+  },
+  "note": "Images are not included in this app. They are downloaded from the original repository on first run, for personal non-commercial use.",
+  "moods": {
+    "happy": {
+      "zh": "开心",
+      "en": "happy",
+      "ids": [
+        "002",
+        "003",
+        "029",
+        "030",
+        "031",
+        "083"
+      ]
+    },
+    "shy": {
+      "zh": "害羞",
+      "en": "shy",
+      "ids": [
+        "082",
+        "013"
+      ]
+    },
+    "angry": {
+      "zh": "生气",
+      "en": "angry",
+      "ids": [
+        "005",
+        "039",
+        "001",
+        "051"
+      ]
+    },
+    "wronged": {
+      "zh": "委屈",
+      "en": "sulky",
+      "ids": [
+        "004",
+        "038",
+        "043",
+        "036"
+      ]
+    },
+    "sleepy": {
+      "zh": "困了",
+      "en": "sleepy",
+      "ids": [
+        "007",
+        "086",
+        "073",
+        "085"
+      ]
+    },
+    "night": {
+      "zh": "晚安",
+      "en": "goodnight",
+      "ids": [
+        "018"
+      ]
+    },
+    "smug": {
+      "zh": "得意",
+      "en": "smug",
+      "ids": [
+        "084",
+        "047",
+        "040"
+      ]
+    },
+    "clingy": {
+      "zh": "撒娇",
+      "en": "cuddly",
+      "ids": [
+        "055",
+        "054",
+        "010",
+        "056"
+      ]
+    }
+  }
+}
