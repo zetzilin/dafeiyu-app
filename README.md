@@ -1,6 +1,6 @@
 # 大肥鱼 Dafeiyu
 
-[English](README.en.md)
+官网：[dafeiyu.zetzilin.com](https://dafeiyu.zetzilin.com) · [English](README.en.md)
 
 一个住在你 Telegram 或 QQ 里的 AI 伙伴。她会记住你们聊过的事，想你了会主动找你，有空还会按自己的兴趣上网逛逛，把看到的有意思的东西讲给你听。
 
@@ -27,7 +27,7 @@
 
 ## 安装
 
-安装包会发布在 [Releases](../../releases) 页面（准备中）。
+到 [官网](https://dafeiyu.zetzilin.com) 或 [Releases](../../releases) 页面下载安装包。
 
 现在可以先从源码运行：
 

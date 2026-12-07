@@ -1,6 +1,6 @@
 # Dafeiyu (大肥鱼)
 
-[中文](README.md)
+Website: [dafeiyu.zetzilin.com](https://dafeiyu.zetzilin.com) · [中文](README.md)
 
 An AI companion who lives in your Telegram or QQ. She remembers what you talked about, messages you when she misses you, and in her free time browses the web for things she finds interesting and tells you about the best ones.
 
@@ -27,7 +27,7 @@ This repository is her Windows launcher: install it, add a few keys, and wake he
 
 ## Install
 
-Installers will be on the [Releases](../../releases) page (coming soon).
+Download the installer from the [website](https://dafeiyu.zetzilin.com) or the [Releases](../../releases) page.
 
 For now, run from source:
 
