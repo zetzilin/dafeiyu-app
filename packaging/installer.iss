@@ -47,6 +47,8 @@ Name: "{autodesktop}\大肥鱼"; Filename: "{app}\Dafeiyu.exe"; Tasks: desktopic
 
 [Run]
 Filename: "{app}\Dafeiyu.exe"; Description: "{cm:LaunchProgram,大肥鱼}"; Flags: nowait postinstall skipifsilent
+; Updating from inside the app runs this installer silently: open the new version when done.
+Filename: "{app}\Dafeiyu.exe"; Flags: nowait; Check: WizardSilent
 
 [UninstallRun]
 Filename: "{cmd}"; Parameters: "/C taskkill /IM Dafeiyu.exe /F"; Flags: runhidden; RunOnceId: "StopDafeiyu"

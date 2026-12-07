@@ -67,13 +67,52 @@ class Api:
     # ---------- new version on GitHub ----------
 
     _update = None
+    _dl = None                                  # {'state': downloading|ready|failed, 'pct', 'path', 'version'}
 
     def _update_offer(self):
         u = self._update
         upd = config.S.get('update', {})
         if not u or not upd.get('check') or upd.get('skip') == u['version']:
             return None
-        return u
+        offer = {'version': u['version'], 'notes': u['notes'], 'url': u['url'],
+                 'auto': bool(u.get('setup')) and update.installed()}
+        dl = self._dl
+        if dl and dl.get('version') == u['version']:
+            offer.update(state=dl['state'], pct=dl.get('pct', 0))
+        return offer
+
+    def update_download(self):
+        """The player clicked Update: fetch the installer in the background."""
+        u = self._update
+        if not u or not u.get('setup') or not update.installed():
+            return False
+        if self._dl and self._dl.get('version') == u['version'] and self._dl['state'] in ('downloading', 'ready'):
+            return True
+        self._dl = {'state': 'downloading', 'pct': 0, 'version': u['version'], 'path': ''}
+
+        def work():
+            try:
+                path = update.download(u['setup'], lambda pct: self._dl.update(pct=pct))
+                self._dl.update(state='ready', path=str(path))
+                self._log('Version ' + u['version'] + ' downloaded; restart to finish updating.')
+            except Exception as exc:                   # noqa: BLE001
+                self._dl.update(state='failed')
+                self._log('Update download failed: ' + type(exc).__name__ + ' ' + str(exc)[:120])
+        threading.Thread(target=work, daemon=True).start()
+        return True
+
+    def update_apply(self):
+        """Restart now: let her finish, start the silent installer, quit. The installer reopens the app."""
+        dl = self._dl
+        if not dl or dl['state'] != 'ready' or not Path(dl['path']).exists():
+            return False
+        self._log('Restarting to install version ' + dl['version'] + '…')
+        self.stop()
+        if self._thread:
+            self._thread.join(timeout=40)
+        update.run_installer(dl['path'])
+        self.quit()
+        return True
 
     def _update_watch(self):
         """Background: look on GitHub now and every 12 hours (only while the setting is on)."""
