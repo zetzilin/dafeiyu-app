@@ -45,7 +45,7 @@ jobs:
           pyinstaller app.py --name Dafeiyu --windowed --noconfirm --clean
           --add-data "ui;ui" --add-data "engine/defaults;engine/defaults"
           --collect-all webview --collect-all pythonnet --collect-all clr_loader
-          --hidden-import pystray._win32
+          --hidden-import pystray._win32 --icon packaging/icon.ico
 
       - name: Check the build
         shell: pwsh

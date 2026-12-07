@@ -821,8 +821,12 @@ class Api:
 
 
 def tray_image():
-    """Draw the little whale icon in code, so no image file is needed."""
+    """The app icon for the tray (ui/icon-64.png); drawn in code if that file is missing."""
     from PIL import Image, ImageDraw
+    try:
+        return Image.open(HERE / 'ui' / 'icon-64.png').convert('RGBA')
+    except OSError:
+        pass
     img = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     d.ellipse((2, 2, 62, 62), fill=(47, 123, 224, 255))

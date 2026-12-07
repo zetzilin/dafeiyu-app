@@ -23,6 +23,7 @@ PrivilegesRequired=lowest
 OutputDir=..\dist
 OutputBaseFilename=Dafeiyu-Setup-{#AppVersion}
 UninstallDisplayIcon={app}\Dafeiyu.exe
+SetupIconFile=icon.ico
 UninstallDisplayName=大肥鱼 Dafeiyu
 Compression=lzma2
 SolidCompression=yes
