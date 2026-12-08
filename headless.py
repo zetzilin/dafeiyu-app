@@ -66,6 +66,7 @@ def main():
     signal.signal(signal.SIGTERM, on_signal)
 
     log_line('Dafeiyu headless. Data folder:', config.data_dir())
+    log_line('Local time:', memory.now().strftime('%Y-%m-%d %H:%M %Z (UTC%z)'), '- quiet hours follow this clock')
     wait = 10
     while not stop.is_set():
         started = time.time()

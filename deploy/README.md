@@ -7,6 +7,7 @@
 
 ```bash
 sudo apt update && sudo apt install -y git python3
+sudo timedatectl set-timezone Asia/Shanghai     # 改成你所在的时区，她按这个时间判断白天黑夜
 git clone https://github.com/zetzilin/dafeiyu-app.git ~/dafeiyu-app
 ```
 
