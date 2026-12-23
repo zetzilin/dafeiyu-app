@@ -58,6 +58,10 @@ DEFAULTS = {
         'share_pause_hours': 24,      # no sharing for this long after a lukewarm reply
         'share_cold_max': 3,          # each level doubles the spacing between shares, up to this many levels
     },
+    'games': {
+        'enabled': True,              # little games with the player
+        'invite_per_day': 1,          # times a day she may invite them when she is bored (0 = only when asked)
+    },
     'stickers': {
         'enabled': True,              # she may send a mood sticker now and then
         'every': 4,                   # at least this many replies between two stickers
@@ -109,6 +113,7 @@ RANGES = {
     ('deepseek', 'warn_below'): (0, 1000),
     ('backup', 'keep'): (1, 60),
     ('stickers', 'every'): (1, 20),
+    ('games', 'invite_per_day'): (0, 3),
 }
 FREE_TIER_DAILY = 32                  # above this a Tavily free key may run out within a month
 

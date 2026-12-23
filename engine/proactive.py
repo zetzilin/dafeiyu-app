@@ -6,7 +6,7 @@ Hard rules live here (cheap, no model call); the model only decides when allowed
 import random
 from datetime import timedelta
 
-from . import config, explore, lang, memory, pause, stickers, style
+from . import config, explore, games, lang, memory, pause, stickers, style
 from .lang import fill
 
 FIRST_WAKE_MINUTES = 10        # after start
@@ -86,7 +86,7 @@ def check(db, at=None):
     return 'first'
 
 
-def decide(db, llm, system_base, examples, nudge, at=None):
+def decide(db, llm, system_base, examples, nudge, at=None, invite=None):
     """Ask the model whether to send. Returns (message text or '', shared memory id or None)."""
     at = at or memory.now()
     history = memory.recent(db)
@@ -103,14 +103,15 @@ def decide(db, llm, system_base, examples, nudge, at=None):
     recent_text = fill(lang.T.RECENT_PROACTIVE, items='\n'.join('- ' + c.replace('\n', ' / ') for c in recent)) \
         if recent else ''
     # The program decides WHEN she shares (quota spread over the day); she decides which one and how to say it.
-    found = explore.unshared(db, limit=3) if explore.share_due(db, at) else []
+    found = explore.unshared(db, limit=3) if explore.share_due(db, at) and not invite else []
     shares = fill(lang.T.SHARES, items='\n'.join('[' + str(i) + '] ' + c for i, c in found)) if found else ''
     nudge_text = {'again': lang.T.NUDGE_AGAIN, 'missed': lang.T.NUDGE_MISSED}.get(nudge, lang.T.NUDGE_FIRST)
     how, no_clock = style.opening(lang.T.PRO_OPENINGS)
     extra = '' if found else '\n' + fill(lang.T.PRO_OPENING, how=how)   # when sharing, the find is the opening
     extra += ('\n' + lang.T.PRO_NO_CLOCK) if no_clock else ''
     messages.append({'role': 'system', 'content': fill(lang.T.PROACTIVE, nudge=nudge_text, recent=recent_text,
-                                                       shares=shares) + extra})
+                                                       shares=shares) + extra +
+                     ('\n' + games.invite_prompt(invite) if invite else '')})
     try:
         out = memory.parse_json(llm(messages, 2000, True))   # room for thinking + the json
     except ValueError:                                       # now and then the json comes back cut or missing

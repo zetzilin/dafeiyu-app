@@ -312,3 +312,43 @@ CUE_STOP = ('user', 'the user', 'them', 'today', 'that day', 'chat', 'talk', 'mo
 SHARE_WARM = ('haha', 'lol', 'wow', 'really', 'cool', 'fun', 'interesting', 'why', 'how', 'whoa', 'no way', 'amazing', 'wild', 'miss you', 'love', 'cute')
 SHARE_QUIET = 'Lately they have reacted only mildly to the fun facts and finds you share. This time do not bring up things you read; talk about them if they ask, and keep your attention on them.'
 NO_REPLY_NEEDED = ("no need to reply", "don't reply", 'no rush', 'not rushing', "don't mind me", 'carry on', 'go on with', "won't bother")
+
+# ---------- games ----------
+GAMES = {
+    'idiom': ('word chain', 'Each new word must start with the last letter of the previous word; no repeats. You start. '
+                        'Whoever is stuck loses; if they slip, point it out with a smile and let them try once more. Play fair yourself.'),
+    'riddle': ('riddles', 'Ask one riddle or brain teaser at a time. Give up to two hints if they guess wrong; praise them when they get it, '
+                      'reveal the answer if they give up, then ask if they want another. Write the answer into [[note: ...]] '
+                      'when you ask it and never change it.'),
+    'twenty': ('twenty questions', 'Think of one concrete thing (an animal, a food, an everyday object, a place; nothing obscure) and write '
+                               'it into [[note: ...]] when you start; never change it. They ask yes/no questions; you only answer yes, no, '
+                               'sort of or hard to say, with a little playfulness but no extra clues. Keep count of the questions in the note. '
+                               'If they get it within 20 they win; otherwise reveal it.'),
+    'quiz': ('trivia', 'Ask one fun multiple-choice trivia question (A/B/C) at a time. Reveal the answer after they pick and explain it '
+                   'in a sentence or two. Keep the right answer and the score in [[note: ...]]. Only ask questions you are sure of.'),
+    'story': ('story chain', 'Take turns telling a story, one or two sentences each, building on theirs. You begin. Do not tell the whole '
+                         'story yourself or rush the ending; when they want to stop, write an ending together.'),
+}
+GAME_WORDS = {
+    'idiom': ('word chain',),
+    'riddle': ('riddle', 'brain teaser'),
+    'twenty': ('twenty questions', '20 questions'),
+    'quiz': ('trivia', 'quiz'),
+    'story': ('story chain', 'make up a story'),
+}
+GAME_ANY = ('play a game', 'play something', 'lets play', "let's play", '/game')
+GAME_NOTE = 'What you wrote down earlier (they cannot see it): {note}'
+GAME_RULES = ('Anything they must not see but you need next round (the answer, the thing you picked, the question count, the score) '
+              'goes in [[note: ...]]; each note replaces the last one, so write all of it. They never see what is in the brackets.')
+GAME_INVITE = ('[You are a little bored and want to play a game with them] Game: {name}. Rules: {rules}\n'
+               'Invite them in your own voice, playful or excited, say briefly how it works, and you may already ask the first '
+               'question or start it off so it is easy to join. Secrets go in [[note: ...]]. No sharing web finds this time.')
+GAME_INVITED = ('[You just invited them to play {name}] Rules: {rules}\n' + GAME_RULES + '\n{note}\n'
+                'If they agree or already play, go on by the rules. If they clearly do not want to, or are talking about something '
+                'else entirely, let it go, chat normally and end your reply with [[declined]].')
+GAME_START = ('[They want to play {name} with you] Rules: {rules}\n' + GAME_RULES + '\n{note}\n'
+              'Agree happily, say briefly how it works and start right away (if you go first, go). Keep it short.')
+GAME_ON = ('[You are playing {name}, round {round}] Rules: {rules}\n' + GAME_RULES + '\n{note}\n'
+           'Keep playing, short and back-and-forth like a real game; a bit of smugness or cheeky protest is fine. When the game '
+           'is over (someone won, the answer is out and no new round, they want to stop or moved on), end with [[game over]].')
+CMD_GAME = 'Play a little game'

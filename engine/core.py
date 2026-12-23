@@ -13,7 +13,7 @@ import time
 import urllib.error
 import urllib.request
 
-from . import balance, channels, config, explore, lang, memory, pause, persona as persona_file, proactive, qqwin, secrets, stats, stickers, style, tidy, web
+from . import balance, channels, config, explore, games, lang, memory, pause, persona as persona_file, proactive, qqwin, secrets, stats, stickers, style, tidy, web
 
 
 class ApiError(Exception):
@@ -214,7 +214,8 @@ class Engine:
                 self.tg('setMyCommands', {'commands': [
                     {'command': 'status', 'description': lang.T.CMD_STATUS},
                     {'command': 'pause', 'description': lang.T.CMD_PAUSE},
-                    {'command': 'resume', 'description': lang.T.CMD_RESUME}]})
+                    {'command': 'resume', 'description': lang.T.CMD_RESUME},
+                    {'command': 'game', 'description': lang.T.CMD_GAME}]})
         except ApiError:
             pass
         self.log('Running. Web search:', 'on' if tavily else 'off', '| proactive:',
@@ -508,7 +509,13 @@ class Engine:
             nudge = proactive.check(self.db)
             if not nudge:
                 return
-            text, shared_id = proactive.decide(self.db, self.llm, self.system_base, self.examples, nudge)
+            invite = games.pick(self.db) if nudge in ('first', 'missed') and games.invite_due(self.db) else None
+            text, shared_id = proactive.decide(self.db, self.llm, self.system_base, self.examples, nudge, invite=invite)
+            if text and invite:
+                text = games.invited(self.db, invite, text)
+                self.log('Game: invited them to', invite + '.')
+            elif text:
+                text = games.split(text)[0]
             if not text:
                 self.log('Proactive: woke up, chose to stay quiet.')
                 return
@@ -592,6 +599,14 @@ class Engine:
                 self.log('Share landed', reaction + ('; sharing less for a while.' if reaction == 'cold' else '.'))
             if explore.share_cold(db):
                 system += '\n' + lang.T.SHARE_QUIET     # the program noticed: no fun facts this time
+            game, asked_now = (games.current(db), False) if games.enabled() else (None, False)
+            if not game and games.enabled():
+                want = games.asked(text)
+                if want:
+                    game, asked_now = games.start(db, games.pick(db) if want == 'any' else want), True
+                    self.log('Game: started', game['id'], '(they asked).')
+            if game:
+                system += '\n' + games.prompt(game, asked_now)
             want_sticker = stickers.wanted(text)
             offer = stickers.prompt_line(db, want_sticker)
             if offer:
@@ -607,6 +622,9 @@ class Engine:
                 reply = web.chat_with_tools(self.llm_raw, messages, db, self.tavily, 'chat', mid, on_tool)
             else:
                 reply = self.llm(messages)
+            reply, outcome = games.after(db, reply) if game else (games.split(reply)[0], None)
+            if outcome:
+                self.log('Game:', game['id'], 'declined.' if outcome == 'declined' else 'over after ' + str(game.get('round', 0) + 1) + ' round(s).')
             reply, sid, tag = self.prepare(reply, want_sticker)
             if single:
                 reply = style.merge_bubbles(reply)
