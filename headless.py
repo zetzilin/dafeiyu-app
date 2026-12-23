@@ -70,7 +70,7 @@ def main():
     wait = 10
     while not stop.is_set():
         started = time.time()
-        eng = engine['e'] = core.Engine(log=log_line)
+        eng = engine['e'] = core.Engine(log=lambda line: print(memory.now().strftime('%H:%M:%S ') + line, flush=True))  # the engine writes its own log file
         try:
             eng.run()
             if stop.is_set():
