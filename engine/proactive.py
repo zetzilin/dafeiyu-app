@@ -11,6 +11,9 @@ from .lang import fill
 
 FIRST_WAKE_MINUTES = 10        # after start
 NIGHT_AWAKE_MINUTES = 90       # at night she may still reach out if they talked within this time (still up)
+# After two messages with no reply she does not give up: she waits longer and longer, then tries again
+# with something new (they may have been asleep or busy and simply forgot). Hours after the last one.
+MISSED_BACKOFF_HOURS = (8, 24)  # 3rd message 8 h after the 2nd, then at most one a day until they reply
 
 
 def _p(key):
@@ -36,7 +39,8 @@ def night(at):
 
 
 def check(db, at=None):
-    """Return None if not allowed now, otherwise 'first' or 'again' (one follow-up after no reply)."""
+    """Return None if not allowed now, otherwise 'first', 'again' (one follow-up after no reply) or
+    'missed' (still no reply after that: a fresh start, spaced further and further apart)."""
     if not _p('enabled') or _p('daily_max') <= 0 or pause.active():
         return None
     at = at or memory.now()
@@ -69,7 +73,11 @@ def check(db, at=None):
     unanswered = db.execute("SELECT created_at FROM messages WHERE source='proactive' AND id>? ORDER BY id",
                             (last_user,)).fetchall()
     if len(unanswered) >= 2:
-        return None
+        t = memory.parse(unanswered[-1][0])
+        wait = MISSED_BACKOFF_HOURS[min(len(unanswered) - 2, len(MISSED_BACKOFF_HOURS) - 1)]
+        if t and at - t < timedelta(hours=wait):
+            return None
+        return 'missed'
     if len(unanswered) == 1:
         t = memory.parse(unanswered[0][0])
         if t and at - t < timedelta(minutes=_p('nudge_after_minutes')):
@@ -97,7 +105,7 @@ def decide(db, llm, system_base, examples, nudge, at=None):
     # The program decides WHEN she shares (quota spread over the day); she decides which one and how to say it.
     found = explore.unshared(db, limit=3) if explore.share_due(db, at) else []
     shares = fill(lang.T.SHARES, items='\n'.join('[' + str(i) + '] ' + c for i, c in found)) if found else ''
-    nudge_text = lang.T.NUDGE_AGAIN if nudge == 'again' else lang.T.NUDGE_FIRST
+    nudge_text = {'again': lang.T.NUDGE_AGAIN, 'missed': lang.T.NUDGE_MISSED}.get(nudge, lang.T.NUDGE_FIRST)
     how, no_clock = style.opening(lang.T.PRO_OPENINGS)
     extra = '' if found else '\n' + fill(lang.T.PRO_OPENING, how=how)   # when sharing, the find is the opening
     extra += ('\n' + lang.T.PRO_NO_CLOCK) if no_clock else ''

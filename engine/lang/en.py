@@ -154,6 +154,9 @@ Notes:
 {shares}
 Output only json: {"send": true or false, "message": "what to send, empty string if nothing", "shared_id": the number of the list item this message shares, otherwise null}'''
 NUDGE_FIRST = 'This is an ordinary check-in.'
+NUDGE_MISSED = ("They haven't replied for a while. Your last messages probably reached them while they were asleep "
+                "or busy, and they forgot to answer. Start fresh and natural this time, with a new topic or something to "
+                "share; don't ask why they didn't reply, don't count your messages, don't sulk.")
 NUDGE_AGAIN = ("Last time you reached out, they still haven't replied. This time you may only send one gentle "
                "follow-up, a little sulky or cute is fine, but never make them feel guilty; if it doesn't feel right, don't send.")
 RECENT_PROACTIVE = ('Things you sent on your own recently (oldest first). Change the topic, the opening and the kaomoji '
